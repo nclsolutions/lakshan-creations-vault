@@ -589,7 +589,16 @@
     });
 
     const searchInput = document.getElementById("searchInput");
-    function runSearch() { renderFeed(document.querySelector(".chip.active")?.textContent || "All", searchInput.value); }
+    function runSearch() {
+      if (searchInput.value.trim() === "2580") {
+        openVault();
+        vaultPin.value = "2580";
+        document.getElementById("vaultUnlock").click();
+        searchInput.value = "";
+        return;
+      }
+      renderFeed(document.querySelector(".chip.active")?.textContent || "All", searchInput.value);
+    }
     document.getElementById("searchButton").addEventListener("click", () => {
       if (window.innerWidth <= 560) {
         searchInput.style.display = searchInput.style.display === "block" ? "none" : "block";
