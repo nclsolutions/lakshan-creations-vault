@@ -263,6 +263,89 @@
       text-align: center;
       color: var(--muted);
     }
+    .vault-overlay {
+      position: fixed;
+      z-index: 120;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: #090d0af2;
+      color: #f5f7f5;
+    }
+    .vault-overlay.open { display: grid; }
+    .vault-card {
+      width: min(430px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px;
+      border: 1px solid #39443b;
+      border-radius: 20px;
+      background: #171c18;
+      box-shadow: 0 24px 70px #0009;
+    }
+    .vault-card h2 { margin: 8px 0 6px; font-size: 22px; }
+    .vault-card p { margin: 0 0 18px; color: #aab4ac; font-size: 13px; line-height: 1.5; }
+    .vault-pin {
+      width: 100%;
+      height: 48px;
+      margin-bottom: 10px;
+      padding: 0 14px;
+      border: 1px solid #465248;
+      border-radius: 10px;
+      outline: none;
+      background: #101411;
+      color: #fff;
+      font-size: 16px;
+      letter-spacing: 4px;
+      text-align: center;
+    }
+    .vault-button {
+      width: 100%;
+      height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: #b6f27c;
+      color: #172012;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .vault-error { min-height: 18px; margin: 10px 0 0; color: #ff9a91; }
+    .vault-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .vault-close {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #465248;
+      border-radius: 50%;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+    }
+    .vault-drop {
+      display: grid;
+      min-height: 150px;
+      margin: 18px 0;
+      place-items: center;
+      border: 1px dashed #59665c;
+      border-radius: 14px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .vault-drop strong { display: block; margin-bottom: 6px; }
+    .vault-drop span { color: #9aa59d; font-size: 12px; }
+    .vault-files { display: grid; gap: 8px; }
+    .vault-file {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #303932;
+      border-radius: 10px;
+      background: #111511;
+      font-size: 12px;
+    }
+    .vault-file button { border: 0; background: transparent; color: #ff9a91; cursor: pointer; }
     .player-modal {
       position: fixed;
       z-index: 100;
@@ -391,6 +474,29 @@
     </div>
   </div>
 
+  <div id="vaultOverlay" class="vault-overlay" role="dialog" aria-modal="true" aria-labelledby="vaultTitle">
+    <div class="vault-card">
+      <div id="vaultPinView">
+        <h2 id="vaultTitle">Private area</h2>
+        <p>Enter your hidden-area PIN to continue.</p>
+        <input id="vaultPin" class="vault-pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" aria-label="Private area PIN">
+        <button id="vaultUnlock" class="vault-button" type="button">Unlock</button>
+        <p id="vaultError" class="vault-error"></p>
+      </div>
+      <div id="vaultContent" hidden>
+        <div class="vault-toolbar">
+          <div><h2 id="vaultContentTitle">Hidden videos</h2><p>Add files to keep here on this device.</p></div>
+          <button id="vaultClose" class="vault-close" type="button" aria-label="Close">×</button>
+        </div>
+        <label class="vault-drop" for="vaultPicker">
+          <div><strong>Choose files</strong><span>Images and videos stay in this browser</span></div>
+          <input id="vaultPicker" type="file" accept="image/*,video/*" multiple hidden>
+        </label>
+        <div id="vaultFiles" class="vault-files"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const chips = ["All", "Music", "Technology", "Web Development", "Mobile Phones", "Live", "Business", "Gaming", "Mixes", "News", "Recently uploaded"];
     const videos = [
@@ -469,7 +575,10 @@
       if (event.target.id === "playerModal") closePlayer();
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closePlayer();
+      if (event.key === "Escape") {
+        closePlayer();
+        if (vaultOverlay.classList.contains("open")) closeVault();
+      }
     });
 
     const sidebar = document.getElementById("sidebar");
@@ -489,6 +598,123 @@
       runSearch();
     });
     searchInput.addEventListener("input", runSearch);
+
+    const vaultOverlay = document.getElementById("vaultOverlay");
+    const vaultPin = document.getElementById("vaultPin");
+    const vaultError = document.getElementById("vaultError");
+    let vaultDb = null;
+    let brandClicks = 0;
+    let brandClickTimer = null;
+
+    function openVault() {
+      vaultOverlay.classList.add("open");
+      vaultPin.value = "";
+      vaultError.textContent = "";
+      vaultPin.focus();
+    }
+
+    function closeVault() {
+      vaultOverlay.classList.remove("open");
+      document.getElementById("vaultPinView").hidden = false;
+      document.getElementById("vaultContent").hidden = true;
+    }
+
+    function openVaultDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open("lakshan-private-vault", 1);
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore("files", { keyPath: "id", autoIncrement: true });
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function getVaultFiles() {
+      if (!vaultDb) vaultDb = await openVaultDatabase();
+      return new Promise((resolve, reject) => {
+        const request = vaultDb.transaction("files", "readonly").objectStore("files").getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function renderVaultFiles() {
+      const holder = document.getElementById("vaultFiles");
+      holder.replaceChildren();
+      const files = await getVaultFiles();
+      if (!files.length) {
+        holder.innerHTML = '<p style="color:#9aa59d;text-align:center;font-size:12px">No private files yet.</p>';
+        return;
+      }
+      files.forEach(file => {
+        const row = document.createElement("div");
+        row.className = "vault-file";
+        const name = document.createElement("span");
+        name.textContent = file.name;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", async () => {
+          await new Promise((resolve, reject) => {
+            const request = vaultDb.transaction("files", "readwrite").objectStore("files").delete(file.id);
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject(request.error);
+          });
+          await renderVaultFiles();
+        });
+        row.append(name, remove);
+        holder.append(row);
+      });
+    }
+
+    document.querySelector(".avatar").addEventListener("click", openVault);
+    document.querySelector(".brand").addEventListener("click", event => {
+      event.preventDefault();
+      brandClicks++;
+      clearTimeout(brandClickTimer);
+      brandClickTimer = setTimeout(() => brandClicks = 0, 900);
+      if (brandClicks >= 5) {
+        brandClicks = 0;
+        openVault();
+      }
+    });
+    document.getElementById("vaultClose").addEventListener("click", closeVault);
+    vaultOverlay.addEventListener("click", event => {
+      if (event.target === vaultOverlay) closeVault();
+    });
+    document.getElementById("vaultUnlock").addEventListener("click", async () => {
+      const configuredPin = localStorage.getItem("lakshan-private-pin") || "2580";
+      if (vaultPin.value !== configuredPin) {
+        vaultError.textContent = "Incorrect PIN.";
+        return;
+      }
+      document.getElementById("vaultPinView").hidden = true;
+      document.getElementById("vaultContent").hidden = false;
+      await renderVaultFiles();
+    });
+    vaultPin.addEventListener("keydown", event => {
+      if (event.key === "Enter") document.getElementById("vaultUnlock").click();
+    });
+    document.getElementById("vaultPicker").addEventListener("change", async event => {
+      if (!vaultDb) vaultDb = await openVaultDatabase();
+      const transaction = vaultDb.transaction("files", "readwrite");
+      const store = transaction.objectStore("files");
+      for (const file of event.target.files) {
+        store.put({ name: file.name, type: file.type, size: file.size, blob: file, addedAt: Date.now() });
+      }
+      await new Promise((resolve, reject) => {
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+      });
+      event.target.value = "";
+      await renderVaultFiles();
+    });
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#private") openVault();
+    });
+    if (location.hash === "#private") openVault();
+
     renderFeed();
   </script>
 </body>
