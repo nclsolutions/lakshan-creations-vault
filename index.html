@@ -3,908 +3,493 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101311">
-  <title>Haven — Private Vault</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>YouTube</title>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #101311;
-      --panel: #181d19;
-      --panel-2: #202722;
-      --line: #2b342e;
-      --text: #f3f5f2;
-      --muted: #9aa59d;
-      --green: #b6f27c;
-      --green-dark: #192515;
-      --danger: #ff9a91;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --red: #ff0033;
+      --bg: #fff;
+      --surface: #f2f2f2;
+      --text: #0f0f0f;
+      --muted: #606060;
+      --line: #d9d9d9;
+      --header-height: 56px;
+      --sidebar-width: 240px;
     }
-
     * { box-sizing: border-box; }
     body {
-      min-width: 320px;
-      min-height: 100vh;
       margin: 0;
-      background-color: var(--bg);
-      background-image: linear-gradient(rgba(7, 11, 12, .55), rgba(8, 11, 10, .67)), url("tech-background.jpg");
-      background-position: center;
-      background-size: cover;
-      background-attachment: fixed;
+      overflow-x: hidden;
+      background: var(--bg);
       color: var(--text);
+      font-family: "YouTube Sans", "Roboto", Arial, sans-serif;
     }
     button, input { font: inherit; }
     button { color: inherit; }
-    .shell { width: min(100% - 32px, 920px); margin: 0 auto; padding: 22px 0 42px; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 11px; }
-    .topbar-right { display: flex; align-items: center; gap: 12px; }
-    .maker-credit { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; white-space: nowrap; }
-    .maker-credit img { display: block; width: 58px; height: 41px; object-fit: contain; }
-    .brand-logo { display: flex; width: 82px; height: 42px; flex: 0 0 auto; align-items: center; }
-    .brand-logo img { display: block; width: 100%; height: auto; object-fit: contain; }
-    .brand-name { font-size: 19px; font-weight: 720; letter-spacing: -.5px; }
-    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; }
-    .lock-button, .icon-button, .ghost-button {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      border: 1px solid var(--line); background: #171c18; border-radius: 12px; cursor: pointer;
+    .header {
+      position: fixed;
+      z-index: 50;
+      inset: 0 0 auto 0;
+      height: var(--header-height);
+      display: grid;
+      grid-template-columns: 200px minmax(180px, 720px) 200px;
+      align-items: center;
+      gap: 16px;
+      padding: 0 16px;
+      background: rgba(255,255,255,.96);
     }
-    .lock-button { min-height: 42px; padding: 0 13px; color: #d7dfd8; font-size: 13px; }
-    .lock-button svg { width: 23px; height: 23px; flex: 0 0 auto; color: #67e9f2; animation: lock-glow 1.7s ease-in-out infinite; }
-    @keyframes lock-glow {
-      0%, 100% { filter: drop-shadow(0 0 2px #48dff2) drop-shadow(0 0 5px #48dff255); opacity: .78; transform: scale(.96); }
-      50% { filter: drop-shadow(0 0 4px #48dff2) drop-shadow(0 0 9px #48dff299); opacity: 1; transform: scale(1.06); }
+    .header-left, .header-actions, .brand, .search-wrap, .search-button {
+      display: flex;
+      align-items: center;
     }
-    @media (prefers-reduced-motion: reduce) {
-      .lock-button svg { animation: none; filter: drop-shadow(0 0 5px #48dff288); }
+    .header-left { gap: 14px; }
+    .icon-button {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
     }
-    .hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 50px 0 27px; }
-    .eyebrow { color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; }
-    h1 { margin: 9px 0 8px; font-size: clamp(29px, 6vw, 42px); letter-spacing: -1.6px; line-height: 1.06; }
-    .hero-copy { max-width: 480px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
-    .promo-banner { position: relative; isolation: isolate; overflow: hidden; width: min(100%, 760px); aspect-ratio: 2 / 1; margin: 0 auto 24px; border: 1px solid var(--line); border-radius: 16px; background: #101714; box-shadow: 0 12px 30px #0005; }
-    .promo-slide { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; }
-    .promo-slide.is-active { opacity: 1; }
-    @media (prefers-reduced-motion: reduce) {
-      .promo-slide { transition: none; }
+    .icon-button:hover { background: var(--surface); }
+    .icon-button svg { width: 24px; height: 24px; }
+    .brand {
+      gap: 4px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -1.6px;
     }
-    .add-button, .primary-button {
-      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-      min-height: 46px; padding: 0 17px; border: 0; border-radius: 13px; cursor: pointer;
-      color: #172012; background: var(--green); font-size: 14px; font-weight: 720;
-      box-shadow: 0 8px 26px #b6f27c1c; transition: transform .16s, filter .16s;
+    .brand-mark {
+      position: relative;
+      width: 31px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--red);
     }
-    .add-button { padding: 0; color: var(--green); background: transparent; box-shadow: none; }
-    .add-button:hover, .primary-button:hover { filter: brightness(1.06); transform: translateY(-1px); }
-    .add-button svg { width: 34px; height: 34px; flex: 0 0 auto; animation: add-icon-spin 9s linear infinite; }
-    @keyframes add-icon-spin {
-      to { transform: rotate(360deg); }
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 7px;
+      width: 0;
+      height: 0;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      border-left: 7px solid white;
     }
-    @media (prefers-reduced-motion: reduce) {
-      .add-button svg { animation: none; }
+    .country { align-self: flex-start; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 500; letter-spacing: 0; }
+    .search-wrap { justify-content: center; }
+    .search-shell {
+      display: flex;
+      width: min(100%, 640px);
+      height: 40px;
     }
-    .summary {
-      display: flex; align-items: center; gap: 13px; min-height: 70px; padding: 14px 18px;
-      border: 1px solid #334032; border-radius: 16px;
-      background: linear-gradient(100deg, #1d281d, #171c18 70%);
+    .search-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 16px;
+      border: 1px solid #c6c6c6;
+      border-right: 0;
+      border-radius: 20px 0 0 20px;
+      outline: none;
+      background: #fff;
+      box-shadow: inset 0 1px 2px #00000008;
     }
-    .summary-icon { display: grid; width: 38px; height: 38px; flex: 0 0 auto; place-items: center; border-radius: 12px; background: #b6f21c; color: #182215; }
-    .summary-icon svg { width: 19px; height: 19px; }
-    .summary-title { font-size: 13px; font-weight: 680; }
-    .summary-copy { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.45; }
-    .tabs {
-      display: flex; gap: 6px; overflow-x: auto; margin: 24px 0 18px; padding: 5px;
-      border: 1px solid var(--line); border-radius: 15px; background: #151915;
+    .search-input:focus { border-color: #1c62b9; }
+    .search-button {
+      width: 64px;
+      justify-content: center;
+      border: 1px solid #c6c6c6;
+      border-radius: 0 20px 20px 0;
+      background: #f8f8f8;
+      cursor: pointer;
+    }
+    .search-button svg { width: 21px; height: 21px; }
+    .header-actions { justify-content: flex-end; gap: 4px; }
+    .create-button {
+      height: 36px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 18px;
+      background: #f2f2f2;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .avatar {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      margin-left: 8px;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: #065fd4;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .sidebar {
+      position: fixed;
+      z-index: 40;
+      top: var(--header-height);
+      bottom: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      overflow-y: auto;
+      padding: 12px;
+      background: #fff;
+      scrollbar-width: thin;
+    }
+    .sidebar.collapsed { width: 72px; }
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .sidebar-section { display: none; }
+    .sidebar.collapsed .nav-item { width: 64px; flex-direction: column; gap: 5px; height: 72px; padding: 12px 0 8px; }
+    .sidebar.collapsed .nav-label { display: block; font-size: 10px; }
+    .nav-item {
+      display: flex;
+      width: 100%;
+      height: 40px;
+      align-items: center;
+      gap: 24px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 14px;
+    }
+    .nav-item:hover { background: var(--surface); }
+    .nav-item.active { background: #e5e5e5; font-weight: 600; }
+    .nav-item svg { width: 22px; height: 22px; flex: 0 0 auto; }
+    .sidebar-section { margin: 12px 0 8px; padding: 14px 12px 6px; border-top: 1px solid var(--line); }
+    .sidebar-section-title { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+    .main {
+      margin-top: var(--header-height);
+      margin-left: var(--sidebar-width);
+      min-height: calc(100vh - var(--header-height));
+    }
+    .main.sidebar-collapsed { margin-left: 72px; }
+    .chip-bar {
+      position: sticky;
+      z-index: 30;
+      top: var(--header-height);
+      display: flex;
+      height: 56px;
+      align-items: center;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 8px 24px;
+      background: rgba(255,255,255,.96);
       scrollbar-width: none;
     }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px;
-      flex: 1 0 auto; padding: 0 13px; border: 0; border-radius: 10px; background: transparent;
-      color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 620;
+    .chip-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      height: 32px;
+      flex: 0 0 auto;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #f2f2f2;
+      cursor: pointer;
+      font-size: 14px;
     }
-    .tab svg { width: 17px; height: 17px; }
-    .tab.active { color: var(--green); background: #253022; }
-    .tab-count { min-width: 20px; padding: 2px 6px; border-radius: 8px; background: #ffffff0d; font-size: 10px; text-align: center; }
-    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-    .section-heading { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.2px; }
-    .search {
-      width: min(240px, 47vw); height: 39px; padding: 0 12px 0 36px; border: 1px solid var(--line);
-      border-radius: 11px; outline: none; color: var(--text); background: #171c18;
+    .chip.active { background: #0f0f0f; color: #fff; }
+    .feed {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 34px 16px;
+      padding: 24px;
     }
-    .search:focus, .field:focus { border-color: #7eac58; box-shadow: 0 0 0 3px #b6f21c15; }
-    .search-wrap { position: relative; }
-    .search-wrap svg { position: absolute; top: 11px; left: 12px; width: 16px; height: 16px; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
-    .card {
-      overflow: hidden; min-width: 0; border: 1px solid var(--line); border-radius: 15px;
-      background: var(--panel); cursor: pointer; transition: border-color .16s, transform .16s;
+    .video-card { min-width: 0; cursor: pointer; }
+    .thumbnail {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ddd;
     }
-    .card:hover { border-color: #55684e; transform: translateY(-2px); }
-    .preview { position: relative; display: grid; aspect-ratio: 1.28; place-items: center; overflow: hidden; background: #222a24; }
-    .preview img { width: 100%; height: 100%; object-fit: cover; }
-    .file-kind { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; background: #b6f21c12; color: var(--green); }
-    .file-kind svg { width: 23px; height: 23px; }
-    .play-badge { position: absolute; right: 10px; bottom: 10px; display: grid; width: 29px; height: 29px; place-items: center; border: 1px solid #ffffff44; border-radius: 50%; background: #111a; }
-    .play-badge svg { width: 13px; height: 13px; margin-left: 2px; }
-    .card-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px 12px; }
-    .file-name { overflow: hidden; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-    .file-meta { margin-top: 4px; color: var(--muted); font-size: 10px; }
-    .more-button { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
-    .more-button:hover { background: #ffffff0b; color: var(--text); }
-    .more-button svg { width: 17px; height: 17px; }
-    .empty {
-      display: grid; min-height: 248px; place-items: center; padding: 32px; border: 1px dashed #39443b;
-      border-radius: 17px; background: #171c1880; text-align: center;
+    .thumbnail img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .2s; }
+    .video-card:hover .thumbnail img { transform: scale(1.015); }
+    .duration {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      background: #000b;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
     }
-    .empty.photo-empty {
-      border-style: solid; border-color: #ffffff35;
-      background-image: linear-gradient(rgba(7, 11, 12, .46), rgba(8, 11, 10, .58)), url("photos-empty-bg.jpg");
-      background-position: center; background-size: 100% 100%;
+    .video-info { display: grid; grid-template-columns: 36px minmax(0,1fr) 32px; gap: 10px; padding-top: 12px; }
+    .channel-avatar {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 50%;
+      background: #111;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
     }
-    .empty-symbol { display: grid; width: 54px; height: 54px; margin: 0 auto 13px; place-items: center; border-radius: 17px; background: #b6f21c12; color: var(--green); }
-    .empty-symbol svg { width: 26px; height: 26px; }
-    .empty-title { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
-    .empty-copy { max-width: 330px; margin: 0 auto 16px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-    .small-add { border: 0; background: transparent; color: var(--green); cursor: pointer; font-size: 12px; font-weight: 700; }
-    .settings-panel { padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
-    .settings-title { margin: 0 0 7px; font-size: 16px; }
-    .settings-copy { margin: 0 0 19px; color: var(--muted); font-size: 12px; line-height: 1.55; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 560px; }
-    .form-grid label { display: block; color: #dbe1db; font-size: 12px; font-weight: 620; }
-    .field { width: 100%; height: 43px; margin-top: 7px; padding: 0 12px; border: 1px solid var(--line); border-radius: 11px; outline: 0; color: var(--text); background: #111511; }
-    .settings-actions { margin-top: 17px; }
-    .primary-button { min-height: 42px; padding: 0 15px; font-size: 12px; }
-    .footnote { margin-top: 16px; color: #849087; font-size: 11px; line-height: 1.55; }
-    .hidden { display: none !important; }
-    .login-screen { display: grid; min-height: 100svh; place-items: center; gap: 12px; padding: 24px 18px; background: linear-gradient(rgba(7, 11, 12, .43), rgba(8, 11, 10, .62)), url("tech-background.jpg") center / cover no-repeat; }
-    .youtube-player { width: min(100%, 390px); overflow: hidden; border: 1px solid #ffffff20; border-radius: 15px; background: #101714dc; box-shadow: 0 10px 28px #0005; }
-    .youtube-play { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 11px; padding: 8px 13px; border: 0; background: transparent; color: var(--text); cursor: pointer; text-align: left; }
-    .youtube-play:hover { background: #ffffff0a; }
-    .youtube-play-mark { display: grid; width: 31px; height: 23px; flex: 0 0 auto; place-items: center; border-radius: 7px; background: #ff263b; color: white; }
-    .youtube-play-mark svg { width: 13px; height: 13px; margin-left: 2px; }
-    .youtube-copy { display: grid; gap: 2px; }
-    .youtube-copy strong { font-size: 11px; font-weight: 680; }
-    .youtube-copy small { color: var(--muted); font-size: 9px; }
-    .youtube-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
-    .youtube-player.is-playing { position: fixed; z-index: 70; inset: 0; display: grid; width: 100vw; height: 100vh; height: 100dvh; max-width: none; place-items: center; border: 0; border-radius: 0; background: #000; box-shadow: none; }
-    .youtube-player.is-playing iframe { width: 100%; height: 100%; aspect-ratio: auto; }
-    .youtube-close { position: absolute; z-index: 1; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: inline-flex; min-height: 38px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid #ffffff35; border-radius: 999px; background: #111d; color: white; cursor: pointer; font-size: 11px; }
-    .youtube-close svg { width: 15px; height: 15px; }
-    .login-card { width: min(100%, 390px); padding: 26px 30px 22px; border: 1px solid #39443b; border-radius: 27px; background: linear-gradient(155deg, #1d241e, #131714 72%); box-shadow: 0 28px 90px #0009, inset 0 1px #ffffff0a; text-align: center; }
-    .login-logo { width: 158px; margin: 0 auto 8px; }
-    .login-logo img { display: block; width: 100%; height: auto; }
-    .login-brand { margin: 0 0 12px; color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1.1px; }
-    .lock-time { margin: 0 0 13px; color: var(--text); }
-    .lock-time strong { display: block; font-size: 42px; font-weight: 520; letter-spacing: -1.7px; line-height: 1.05; font-variant-numeric: tabular-nums; }
-    .lock-time span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
-    .login-card h1 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.3px; }
-    .login-card > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .pin-display { position: relative; display: grid; min-height: 42px; place-items: center; margin: 14px auto 9px; cursor: text; }
-    .pin-indicators { display: flex; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 4px; pointer-events: none; }
-    .pin-dot { width: 11px; height: 11px; border: 1px solid #718071; border-radius: 50%; background: #ffffff08; transition: background .12s, box-shadow .12s, border-color .12s; }
-    .pin-dot.filled { border-color: var(--green); background: var(--green); box-shadow: 0 0 10px #b6f27c75; }
-    .pin-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: text; }
-    .pin-keypad { display: grid; grid-template-columns: repeat(3, 64px); justify-content: center; gap: 8px; margin: 10px auto 14px; }
-    .pin-key { display: grid; height: 49px; place-items: center; border: 1px solid #354037; border-radius: 15px; background: #202721; color: var(--text); cursor: pointer; transition: background .12s, transform .12s, border-color .12s; }
-    .pin-key:hover { border-color: #607253; background: #283329; }
-    .pin-key:active { transform: scale(.96); background: #30402f; }
-    .pin-key span { font-size: 19px; font-weight: 560; }
-    .pin-key.pin-key-action { color: #c1ccc2; font-size: 10px; }
-    .pin-key.pin-key-action span { font-size: 10px; }
-    .pin-key svg { width: 19px; height: 19px; }
-    .pin-key-spacer { visibility: hidden; }
-    .login-card .primary-button { width: 100%; height: 45px; border-radius: 999px; font-size: 13px; }
-    .login-card .error-text { margin: 8px 0 0; }
-    .default-pin { margin-top: 11px; color: #a3afa5; font-size: 10px; }
-    .default-pin strong { color: var(--green); letter-spacing: 1px; }
-    .error-text { min-height: 17px; margin: 10px 0 0; color: var(--danger); font-size: 12px; }
-    .toast { position: fixed; z-index: 20; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); max-width: min(420px, calc(100vw - 36px)); padding: 12px 15px; border: 1px solid #455344; border-radius: 12px; background: #1b251b; color: var(--text); box-shadow: 0 12px 35px #0008; font-size: 13px; }
-    .modal-backdrop { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 18px; background: #080a08d9; }
-    .viewer { display: flex; width: min(100%, 850px); max-height: 90svh; flex-direction: column; overflow: hidden; border: 1px solid #39433b; border-radius: 17px; background: #171c18; }
-    .viewer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
-    .viewer-name { overflow: hidden; font-size: 13px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
-    .icon-button { width: 36px; height: 36px; flex: 0 0 auto; }
-    .icon-button svg { width: 17px; height: 17px; }
-    .viewer-content { display: grid; min-height: 180px; flex: 1; place-items: center; overflow: auto; padding: 12px; }
-    .viewer-content img, .viewer-content video { display: block; max-width: 100%; max-height: 72svh; border-radius: 8px; }
-    .viewer-content iframe { width: 100%; height: 70svh; border: 0; background: white; }
-    .viewer-content audio { width: min(100%, 430px); }
-    .viewer-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); }
-    .ghost-button { min-height: 39px; padding: 0 12px; color: #d4ddd5; font-size: 12px; }
-    @media (max-width: 650px) {
-      .shell { width: min(100% - 24px, 540px); padding-top: 15px; }
-      .topbar { flex-wrap: wrap; }
-      .topbar-right { width: 100%; justify-content: flex-end; }
-      .hero { align-items: flex-start; padding: 39px 0 22px; }
-      .hero .add-button { width: 46px; height: 46px; flex: 0 0 auto; padding: 0; font-size: 0; }
-      .hero .add-button svg { width: 34px; height: 34px; }
-      .summary { align-items: flex-start; }
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .preview { aspect-ratio: 1.1; }
-      .form-grid { grid-template-columns: 1fr; gap: 12px; }
-      .login-screen { padding: 16px 12px; }
-      .login-card { padding: 22px 20px 19px; }
+    .video-text { min-width: 0; }
+    .video-title {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      margin: 0 0 6px;
+      font-size: 16px;
+      line-height: 1.35;
+      font-weight: 600;
     }
-    @media (max-width: 370px) {
-      .lock-button { width: 41px; padding: 0; font-size: 0; }
-      .brand-logo { width: 64px; }
-      .brand-sub { font-size: 8px; letter-spacing: .7px; }
-      .tab { gap: 5px; padding: 0 9px; font-size: 12px; }
-      .login-screen { padding: 10px; }
-      .login-card { padding: 19px 16px 16px; }
-      .pin-keypad { grid-template-columns: repeat(3, 60px); gap: 7px; margin: 8px auto 11px; }
-      .pin-key { height: 45px; border-radius: 13px; }
-      .lock-time strong { font-size: 38px; }
+    .video-meta { color: var(--muted); font-size: 14px; line-height: 1.4; }
+    .more { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; font-size: 18px; }
+    .more:hover { background: var(--surface); }
+    .empty-search {
+      display: none;
+      grid-column: 1 / -1;
+      padding: 80px 20px;
+      text-align: center;
+      color: var(--muted);
     }
-    @media (max-height: 700px) {
-      .login-screen { padding-top: 12px; padding-bottom: 12px; }
-      .login-card { padding: 16px 24px 14px; }
-      .login-logo { width: 138px; margin-bottom: 6px; }
-      .login-brand { margin-bottom: 7px; }
-      .lock-time { margin-bottom: 8px; }
-      .lock-time strong { font-size: 35px; }
-      .login-card h1 { font-size: 18px; }
-      .login-card > p { margin-bottom: 8px; }
-      .pin-display { min-height: 31px; margin: 8px auto 5px; }
-      .pin-keypad { gap: 6px; margin: 7px auto 10px; }
-      .pin-key { height: 39px; border-radius: 12px; }
-      .login-card .primary-button { height: 40px; }
-      .default-pin { margin-top: 7px; }
+    .player-modal {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: none;
+      place-items: center;
+      background: #000e;
+    }
+    .player-modal.open { display: grid; }
+    .player-box {
+      position: relative;
+      width: min(92vw, 1100px);
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    .player-box iframe { width: 100%; height: 100%; border: 0; }
+    .close-player {
+      position: absolute;
+      z-index: 2;
+      top: 12px;
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 50%;
+      background: #000a;
+      color: #fff;
+      cursor: pointer;
+      font-size: 24px;
+    }
+    @media (max-width: 1100px) {
+      .feed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .header { grid-template-columns: 180px minmax(180px, 1fr) 130px; }
+    }
+    @media (max-width: 790px) {
+      :root { --sidebar-width: 72px; }
+      .header { grid-template-columns: 150px minmax(100px,1fr) 82px; gap: 8px; }
+      .header-actions .icon-button { display: none; }
+      .create-button { display: none; }
+      .sidebar { width: 72px; }
+      .sidebar .nav-label, .sidebar .sidebar-section { display: none; }
+      .sidebar .nav-item { width: 64px; flex-direction: column; gap: 5px; height: 72px; padding: 12px 0 8px; }
+      .sidebar .nav-label { display: block; font-size: 10px; }
+      .main { margin-left: 72px; }
+      .feed { grid-template-columns: repeat(2, minmax(0,1fr)); padding: 16px 12px 24px; }
+      .chip-bar { padding-inline: 12px; }
+    }
+    @media (max-width: 560px) {
+      :root { --header-height: 52px; }
+      .header { grid-template-columns: auto 1fr auto; padding: 0 8px; }
+      .header-left { gap: 2px; }
+      .header-left > .icon-button { display: none; }
+      .brand { font-size: 16px; }
+      .brand-mark { width: 28px; height: 20px; }
+      .country { display: none; }
+      .header-actions { gap: 0; }
+      .header-actions .avatar { margin-left: 2px; }
+      .search-shell { justify-self: end; }
+      .search-input { display: none; }
+      .search-button { width: 40px; border: 0; border-radius: 50%; background: transparent; }
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .chip-bar { top: var(--header-height); height: 52px; }
+      .feed { grid-template-columns: 1fr; gap: 24px; padding: 12px 0 76px; }
+      .thumbnail { border-radius: 0; }
+      .video-info { padding: 10px 12px 0; }
+      .video-title { font-size: 15px; }
+      .video-meta { font-size: 13px; }
     }
   </style>
 </head>
 <body>
-  <main id="loginScreen" class="login-screen">
-    <section id="youtubePlayer" class="youtube-player" aria-label="YouTube playlist">
-      <button id="playPlaylist" class="youtube-play" type="button">
-        <span class="youtube-play-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg></span>
-        <span class="youtube-copy"><strong>Play YouTube playlist</strong><small>Watch here before unlocking</small></span>
+  <header class="header">
+    <div class="header-left">
+      <button id="menuButton" class="icon-button" type="button" aria-label="Guide">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
-      <button id="closePlaylist" class="youtube-close hidden" type="button" aria-label="Close full-screen video">
-        <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        Back to PIN
+      <button class="brand" type="button" aria-label="YouTube home">
+        <span class="brand-mark"></span><span>YouTube</span><sup class="country">LK</sup>
       </button>
-    </section>
-    <form id="loginForm" class="login-card">
-      <div class="login-logo"><img src="sefe-logo.png" alt="SEFE logo"></div>
-      <div class="login-brand">LAKSHAN CREATIONS · 0779273876</div>
-      <div class="lock-time" aria-live="off"><strong id="lockClock">--:--</strong><span id="lockDate"></span></div>
-      <h1>Enter your PIN</h1>
-      <p>Your private vault is locked. Enter your PIN to continue.</p>
-      <div class="pin-display">
-        <div id="pinIndicators" class="pin-indicators" aria-hidden="true"></div>
-        <input id="loginPassword" class="pin-input" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64" aria-label="Vault PIN" required>
-      </div>
-      <div class="pin-keypad" aria-label="PIN keypad">
-        <button class="pin-key" type="button" data-digit="1" aria-label="1"><span>1</span></button>
-        <button class="pin-key" type="button" data-digit="2" aria-label="2"><span>2</span></button>
-        <button class="pin-key" type="button" data-digit="3" aria-label="3"><span>3</span></button>
-        <button class="pin-key" type="button" data-digit="4" aria-label="4"><span>4</span></button>
-        <button class="pin-key" type="button" data-digit="5" aria-label="5"><span>5</span></button>
-        <button class="pin-key" type="button" data-digit="6" aria-label="6"><span>6</span></button>
-        <button class="pin-key" type="button" data-digit="7" aria-label="7"><span>7</span></button>
-        <button class="pin-key" type="button" data-digit="8" aria-label="8"><span>8</span></button>
-        <button class="pin-key" type="button" data-digit="9" aria-label="9"><span>9</span></button>
-        <button class="pin-key pin-key-action" type="button" data-action="clear" aria-label="Clear PIN"><span>Clear</span></button>
-        <button class="pin-key" type="button" data-digit="0" aria-label="0"><span>0</span></button>
-        <button class="pin-key pin-key-action" type="button" data-action="delete" aria-label="Delete last digit"><svg viewBox="0 0 24 24" fill="none"><path d="M9 5H20a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H9l-6-7 6-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m12 9 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-      </div>
-      <button class="primary-button" type="submit">Unlock vault <span aria-hidden="true">→</span></button>
-      <p id="loginError" class="error-text" role="status"></p>
-      <div id="defaultPin" class="default-pin">First time here? Default password: <strong>2580</strong></div>
-    </form>
-  </main>
-
-  <div id="app" class="shell hidden">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-logo"><img src="sefe-logo.png" alt="SEFE logo"></div>
-        <div><div class="brand-name">LAKSHAN CREATIONS</div><div class="brand-sub">0779273876 · Your private vault</div></div>
-      </div>
-      <div class="topbar-right">
-        <div class="maker-credit"><span>Made by</span><img src="ncl-logo-transparent.png" alt="NCL Solutions logo"></div>
-        <button id="lockButton" class="lock-button" type="button" aria-label="Lock vault">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M7.25 10V7.5a4.75 4.75 0 0 1 9.5 0V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            <rect x="4.25" y="10" width="15.5" height="11" rx="2.5" fill="#67e9f218" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M7 13h2l1.25 1.25h1.5L13 13h3M7 17h1.75L10 15.75h1.5L13 17h3M12 14.5v2" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="7" cy="13" r=".7" fill="currentColor"/>
-            <circle cx="16" cy="13" r=".7" fill="currentColor"/>
-            <circle cx="7" cy="17" r=".7" fill="currentColor"/>
-            <circle cx="16" cy="17" r=".7" fill="currentColor"/>
-            <circle cx="12" cy="18.2" r=".85" fill="currentColor"/>
-          </svg>
-          Lock vault
+    </div>
+    <div class="search-wrap">
+      <div class="search-shell">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search" aria-label="Search">
+        <button id="searchButton" class="search-button" type="button" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         </button>
       </div>
-    </header>
-
-    <section class="hero">
-      <div>
-        <div class="eyebrow">A little more peace of mind</div>
-        <h1>Keep it just<br>for your eyes.</h1>
-        <p class="hero-copy">A private place for the things you want to keep close and out of your camera roll.</p>
-      </div>
-      <button id="addButton" class="add-button" type="button" aria-label="Add files to your vault">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <defs>
-            <linearGradient id="addIconFill" x1="5" y1="4" x2="18" y2="20" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#dfffad"/>
-              <stop offset="1" stop-color="#67c927"/>
-            </linearGradient>
-          </defs>
-          <circle cx="12" cy="12" r="10" fill="url(#addIconFill)" stroke="#398b17" stroke-width="1.3"/>
-          <path d="M12 6.8v10.4M6.8 12h10.4" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/>
-          <circle cx="17.8" cy="6.4" r="1" fill="#f3ffd9"/>
-        </svg>
-        Add files
+    </div>
+    <div class="header-actions">
+      <button class="icon-button" type="button" aria-label="Create">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="m16 10 5-3v10l-5-3" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.5 9v6m-3-3h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
-    </section>
-
-    <div class="promo-banner" role="region" aria-label="Lakshan Creations promotions" aria-live="off">
-      <img class="promo-slide is-active" src="lakshan-creations-promo.jpg" alt="Lakshan Creations website design and mobile-friendly services" aria-hidden="false">
-      <img class="promo-slide" src="ncl-solutions-promo.jpg" alt="NCL Solutions online mobile phone store promotion" aria-hidden="true">
+      <button class="icon-button" type="button" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M18 9.5a6 6 0 0 0-12 0c0 7-3 7-3 8h18c0-1-3-1-3-8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 20h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+      <button class="create-button" type="button">Create</button>
+      <button class="avatar" type="button" aria-label="Account">LC</button>
     </div>
+  </header>
 
-    <div class="summary">
-      <div class="summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
-      <div><div class="summary-title">Private by design</div><div class="summary-copy">Encrypted copies stay in this browser when you leave and reopen this link. Deleting the original from Photos won't remove the vault copy.</div></div>
+  <aside id="sidebar" class="sidebar">
+    <button class="nav-item active" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 9 8.1v10.1h-6v-6H9v6H3V10.9l9-8.1Z"/></svg><span class="nav-label">Home</span></button>
+    <button class="nav-item" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="m11 4 9 5-9 5-9-5 9-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 12.5v4l7 4 7-4v-4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="nav-label">Shorts</span></button>
+    <button class="nav-item" type="button"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg><span class="nav-label">Subscriptions</span></button>
+    <button class="nav-item" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4V5Z" stroke="currentColor" stroke-width="1.7"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg><span class="nav-label">You</span></button>
+    <button class="nav-item" type="button"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12a9 9 0 1 0 9-9v9l6.4-6.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span class="nav-label">History</span></button>
+    <div class="sidebar-section">
+      <h3 class="sidebar-section-title">Subscriptions</h3>
+      <button class="nav-item" type="button"><span class="channel-avatar">LC</span><span class="nav-label">Lakshan Creations</span></button>
+      <button class="nav-item" type="button"><span class="channel-avatar">N</span><span class="nav-label">NCL Solutions</span></button>
     </div>
+  </aside>
 
-    <nav class="tabs" aria-label="Vault sections">
-      <button class="tab active" type="button" data-tab="Photo"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><rect x="6.5" y="3.5" width="14" height="15.5" rx="2" stroke="currentColor" stroke-width="1.5" opacity=".55"/><rect x="3.5" y="6.5" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.7"/><circle cx="8.5" cy="10.5" r="1.3" fill="currentColor"/><path d="m5.5 18 3.2-3.2 2.5 2.2 2.5-2.8 2.2 2.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Photo <span class="tab-count" data-count="Photo">0</span></button>
-      <button class="tab" type="button" data-tab="Video"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M4 9h16v10.5H4V9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.5 8.5 1.1-4 13.9 2.7-1 4.1-14-2.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8 5.2 2.7.5-1.6 3.7m3.3-3.2 2.7.5-1.6 3.7m3.2-3.2 2.4.5-1.4 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="m10 11.6 5 2.65-5 2.65v-5.3Z" fill="currentColor"/></svg>Video <span class="tab-count" data-count="Video">0</span></button>
-      <button class="tab" type="button" data-tab="Document"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="M7.5 3.5h9l4 4v12a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5V5a1.5 1.5 0 0 1 1-1.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/><path d="M4.5 6.5h9l4 4v9a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3.5 19V8a1.5 1.5 0 0 1 1-1.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.5 6.8v4h4m-10 3h6m-6 3h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Document <span class="tab-count" data-count="Document">0</span></button>
-      <button class="tab" type="button" data-tab="Settings"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="8.1" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2.2 2.2"/><path d="M12 2.2v2.1m0 15.4v2.1m9.8-9.8h-2.1M4.3 12H2.2m16.73-6.93-1.48 1.48M6.55 17.45l-1.48 1.48m13.86 0-1.48-1.48M6.55 6.55 5.07 5.07" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Settings</button>
-    </nav>
-
-    <section id="filesSection">
-      <div class="toolbar">
-        <h2 id="sectionHeading" class="section-heading">Your photos</h2>
-        <label class="search-wrap" aria-label="Search files">
-          <svg viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <input id="searchInput" class="search" type="search" placeholder="Search files">
-        </label>
-      </div>
-      <div id="fileGrid" class="grid"></div>
-      <div id="emptyState" class="empty hidden">
-        <div><div id="emptySymbol" class="empty-symbol"></div><h3 id="emptyTitle" class="empty-title"></h3><p id="emptyCopy" class="empty-copy"></p><button id="emptyAdd" class="small-add" type="button">+ Add files to your vault</button></div>
-      </div>
+  <main id="main" class="main">
+    <nav id="chipBar" class="chip-bar" aria-label="Categories"></nav>
+    <section id="feed" class="feed" aria-label="Video feed">
+      <div id="emptySearch" class="empty-search">No videos found.</div>
     </section>
+  </main>
 
-    <section id="settingsSection" class="settings-panel hidden">
-      <h2 class="settings-title">Change your password</h2>
-      <p class="settings-copy">Choose a new password you can remember. Your encrypted files stay on this device and won't be changed.</p>
-      <form id="passwordForm">
-        <div class="form-grid">
-          <label>Current password<input id="currentPassword" class="field" type="password" autocomplete="current-password" required></label>
-          <label>New password<input id="newPassword" class="field" type="password" autocomplete="new-password" minlength="4" maxlength="64" required></label>
-          <label>Confirm new password<input id="confirmPassword" class="field" type="password" autocomplete="new-password" minlength="4" maxlength="64" required></label>
-        </div>
-        <div class="settings-actions"><button class="primary-button" type="submit">Update password</button></div>
-        <p id="passwordError" class="error-text" role="status"></p>
-      </form>
-      <p class="footnote">Haven stores encrypted copies only in this browser on this device and requests persistent storage where supported. Reopen this link in the same browser to see them again. Clearing browser or site data, using Private Browsing, or losing this device can permanently erase your vault. Keep a separate backup.</p>
-    </section>
-    <input id="filePicker" type="file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.rtf,.csv,.odt,.ods,.odp" multiple hidden>
-  </div>
-
-  <div id="toast" class="toast hidden" role="status"></div>
-  <div id="modal" class="modal-backdrop hidden" role="presentation">
-    <section class="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerName">
-      <header class="viewer-head"><div id="viewerName" class="viewer-name"></div><button id="closeViewer" class="icon-button" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header>
-      <div id="viewerContent" class="viewer-content"></div>
-      <footer class="viewer-actions"><button id="downloadButton" class="ghost-button" type="button">Save a copy</button><button id="deleteButton" class="ghost-button" type="button">Remove from vault</button></footer>
-    </section>
+  <div id="playerModal" class="player-modal" role="dialog" aria-modal="true" aria-label="Video player">
+    <div class="player-box">
+      <button id="closePlayer" class="close-player" type="button" aria-label="Close">×</button>
+      <iframe id="playerFrame" title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    </div>
   </div>
 
   <script>
-    "use strict";
-    const DB_NAME = "haven-private-vault";
-    const DB_VERSION = 1;
-    const META_KEY = "haven-vault-key-v1";
-    const ITERATIONS = 310000;
-    const $ = (selector) => document.querySelector(selector);
-    const loginScreen = $("#loginScreen");
-    const loginForm = $("#loginForm");
-    const loginPassword = $("#loginPassword");
-    const app = $("#app");
-    const filePicker = $("#filePicker");
-    const fileGrid = $("#fileGrid");
-    const emptyState = $("#emptyState");
-    const searchInput = $("#searchInput");
-    const modal = $("#modal");
-    const viewerContent = $("#viewerContent");
-    let db;
-    let masterKey;
-    let activeTab = "Photo";
-    let currentRecord = null;
-    let currentObjectUrl = null;
-    let toastTimer;
-    let promoIndex = 0;
-    let promoTimer = null;
-    const thumbnailUrls = new Set();
-    const promoSlides = Array.from(document.querySelectorAll(".promo-slide"));
+    const chips = ["All", "Music", "Technology", "Web Development", "Mobile Phones", "Live", "Business", "Gaming", "Mixes", "News", "Recently uploaded"];
+    const videos = [
+      { title: "Lakshan Creations — Professional Website Design", channel: "Lakshan Creations", views: "12K views", age: "2 days ago", duration: "10:24", category: "Web Development", thumb: "lakshan-creations-promo.jpg", initials: "LC", id: "S6i_Gw5iGcY" },
+      { title: "NCL Solutions — Latest Mobile Phones & Accessories", channel: "NCL Solutions", views: "8.7K views", age: "1 week ago", duration: "8:15", category: "Mobile Phones", thumb: "ncl-solutions-promo.jpg", initials: "N", id: "RDS6i_Gw5iGcY" },
+      { title: "Modern Web Development in 2026", channel: "Lakshan Tech", views: "124K views", age: "3 weeks ago", duration: "18:42", category: "Technology", thumb: "tech-background.jpg", initials: "LT", id: "dQw4w9WgXcQ" },
+      { title: "Build a Beautiful Responsive Website", channel: "Creative Code", views: "96K views", age: "5 days ago", duration: "22:06", category: "Web Development", thumb: "photos-empty-bg.jpg", initials: "CC", id: "S6i_Gw5iGcY" },
+      { title: "The Best New Smartphones This Month", channel: "NCL Solutions", views: "31K views", age: "4 days ago", duration: "12:31", category: "Mobile Phones", thumb: "ncl-logo.jpg", initials: "N", id: "RDS6i_Gw5iGcY" },
+      { title: "Creative Studio Live Session", channel: "Lakshan Creations", views: "LIVE", age: "Watching now", duration: "LIVE", category: "Live", thumb: "lakshan-creations-promo.jpg", initials: "LC", id: "S6i_Gw5iGcY" }
+    ];
 
-    function setPromoSlide(index) {
-      promoSlides.forEach((slide, slideIndex) => {
-        const isActive = slideIndex === index;
-        slide.classList.toggle("is-active", isActive);
-        slide.setAttribute("aria-hidden", String(!isActive));
+    const chipBar = document.queryElementById("chipBar");
+    chips.forEach((chip, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `chip${index === 0 ? " active" : ""}`;
+      button.textContent = chip;
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        renderFeed(chip);
       });
-      promoIndex = index;
-    }
-
-    function startPromoRotation() {
-      if (promoTimer !== null) clearInterval(promoTimer);
-      setPromoSlide(0);
-      promoTimer = window.setInterval(() => {
-        setPromoSlide((promoIndex + 1) % promoSlides.length);
-      }, 5000);
-    }
-
-    function stopPromoRotation() {
-      if (promoTimer !== null) {
-        clearInterval(promoTimer);
-        promoTimer = null;
-      }
-    }
-
-    function bytesToBase64(bytes) {
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary);
-    }
-
-    function base64ToBytes(value) {
-      const binary = atob(value);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return bytes;
-    }
-
-    function randomBytes(length) {
-      return crypto.getRandomValues(new Uint8Array(length));
-    }
-
-    async function deriveWrappingKey(password, salt) {
-      const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
-      return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: ITERATIONS, hash: "SHA-256" }, material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-    }
-
-    function openDatabase() {
-      return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, DB_VERSION);
-        request.onupgradeneeded = () => {
-          if (!request.result.objectStoreNames.contains("files")) request.result.createObjectStore("files", { keyPath: "id" });
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error || new Error("Could not open local storage."));
-      });
-    }
-
-    function storeRequest(mode, action, record) {
-      return new Promise((resolve, reject) => {
-        const transaction = db.transaction("files", mode);
-        const request = action === "all" ? transaction.objectStore("files").getAll()
-          : action === "delete" ? transaction.objectStore("files").delete(record)
-          : transaction.objectStore("files").put(record);
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error || new Error("Could not update the vault."));
-        transaction.onabort = () => reject(transaction.error || new Error("The vault update was interrupted."));
-      });
-    }
-
-    async function createVault(password) {
-      const rawMaster = randomBytes(32);
-      const salt = randomBytes(16);
-      const iv = randomBytes(12);
-      const wrappingKey = await deriveWrappingKey(password, salt);
-      const wrapped = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, wrappingKey, rawMaster);
-      const meta = { version: 1, salt: bytesToBase64(salt), iv: bytesToBase64(iv), wrapped: bytesToBase64(new Uint8Array(wrapped)) };
-      localStorage.setItem(META_KEY, JSON.stringify(meta));
-      masterKey = await crypto.subtle.importKey("raw", rawMaster, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
-    }
-
-    async function unlock(password) {
-      const saved = localStorage.getItem(META_KEY);
-      if (!saved) {
-        if (password !== "2580") throw new Error("Enter the default password 2580 to create your vault.");
-        await createVault(password);
-        return;
-      }
-      let meta;
-      try {
-        meta = JSON.parse(saved);
-        if (meta.version !== 1 || !meta.salt || !meta.iv || !meta.wrapped) throw new Error("Invalid vault settings.");
-        const wrappingKey = await deriveWrappingKey(password, base64ToBytes(meta.salt));
-        const rawMaster = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToBytes(meta.iv) }, wrappingKey, base64ToBytes(meta.wrapped));
-        masterKey = await crypto.subtle.importKey("raw", rawMaster, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "OperationError") throw new Error("That password is not correct.");
-        throw error;
-      }
-    }
-
-    function notify(message) {
-      const toast = $("#toast");
-      toast.textContent = message;
-      toast.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.add("hidden"), 3600);
-    }
-
-    async function requestStoragePersistence() {
-      const storage = navigator.storage;
-      if (!storage || typeof storage.persist !== "function") return;
-      const persisted = await storage.persist();
-      if (!persisted) {
-        notify("Your browser didn't enable extra storage protection. Keep this browser's site data to retain your vault.");
-      }
-    }
-
-    function categoryFor(file) {
-      if (file.type.startsWith("image/")) return "Photo";
-      if (file.type.startsWith("video/")) return "Video";
-      return "Document";
-    }
-
-    function formatSize(size) {
-      if (size < 1024) return `${size} B`;
-      if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
-      if (size < 1024 * 1024 * 1024) return `${(size / 1024 / 1024).toFixed(1)} MB`;
-      return `${(size / 1024 / 1024 / 1024).toFixed(2)} GB`;
-    }
-
-    function iconFor(kind) {
-      if (kind === "Photo") return '<svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.7"/><circle cx="9" cy="10" r="1.6" stroke="currentColor" stroke-width="1.6"/><path d="m5 17 4.5-4 3 2.5 2.5-2 4 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      if (kind === "Video") return '<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="13" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 10 5-3v10l-5-3" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
-      return '<svg viewBox="0 0 24 24" fill="none"><path d="M7 3.5h7l5 5v12H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.5v5h5M9 13h6M9 16.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    }
-
-    async function addFiles(files) {
-      if (!files.length) return;
-      let added = 0;
-      const failures = [];
-      for (const file of files) {
-        try {
-          const iv = randomBytes(12);
-          const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, masterKey, await file.arrayBuffer());
-          await storeRequest("readwrite", "put", {
-            id: crypto.randomUUID(), name: file.name, type: file.type || "application/octet-stream",
-            category: categoryFor(file), size: file.size, addedAt: Date.now(),
-            iv: bytesToBase64(iv), encrypted
-          });
-          added++;
-        } catch (error) {
-          failures.push(`${file.name}: ${error.message || "could not save"}`);
-        }
-      }
-      await renderFiles();
-      if (failures.length) notify(`${added} saved; ${failures.length} couldn't be saved. ${failures[0]}`);
-      else notify(`${added} ${added === 1 ? "file" : "files"} added to your vault.`);
-    }
-
-    async function decryptRecord(record) {
-      const data = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToBytes(record.iv) }, masterKey, record.encrypted);
-      return new Blob([data], { type: record.type });
-    }
-
-    function clearThumbnailUrls() {
-      for (const url of thumbnailUrls) URL.revokeObjectURL(url);
-      thumbnailUrls.clear();
-    }
-
-    async function renderFiles() {
-      const records = await storeRequest("readonly", "all");
-      const counts = { Photo: 0, Video: 0, Document: 0 };
-      for (const record of records) if (counts[record.category] !== undefined) counts[record.category]++;
-      for (const category of Object.keys(counts)) $(`[data-count="${category}"]`).textContent = counts[category];
-
-      const settings = activeTab === "Settings";
-      $("#filesSection").classList.toggle("hidden", settings);
-      $("#settingsSection").classList.toggle("hidden", !settings);
-      if (settings) return;
-
-      const filtered = records.filter(record => record.category === activeTab)
-        .filter(record => record.name.toLowerCase().includes(searchInput.value.trim().toLowerCase()))
-        .sort((a, b) => b.addedAt - a.addedAt);
-      $("#sectionHeading").textContent = `Your ${activeTab.toLowerCase()}${activeTab === "Document" ? "s" : "s"}`;
-      clearThumbnailUrls();
-      fileGrid.replaceChildren();
-      emptyState.classList.toggle("photo-empty", activeTab === "Photo" && filtered.length === 0 && !searchInput.value.trim());
-      emptyState.classList.toggle("hidden", filtered.length !== 0);
-      fileGrid.classList.toggle("hidden", filtered.length === 0);
-      if (!filtered.length) {
-        $("#emptySymbol").innerHTML = iconFor(activeTab);
-        $("#emptyTitle").textContent = searchInput.value.trim() ? "No files found" : `Your ${activeTab.toLowerCase()}s will feel right at home.`;
-        $("#emptyCopy").textContent = searchInput.value.trim() ? "Try another search, or add a new file to your vault." : "Add a copy from your device. Your original stays in Photos or Files until you choose to remove it.";
-        $("#emptyAdd").classList.toggle("hidden", Boolean(searchInput.value.trim()));
-        return;
-      }
-      $("#emptyAdd").classList.remove("hidden");
-      for (const record of filtered) {
-        const card = document.createElement("article");
-        card.className = "card";
-        card.tabIndex = 0;
-        card.setAttribute("aria-label", `${record.name}, ${record.category}, ${formatSize(record.size)}`);
-        const preview = document.createElement("div");
-        preview.className = "preview";
-        if (record.category === "Photo") {
-          const image = document.createElement("img");
-          image.alt = "";
-          image.loading = "lazy";
-          preview.append(image);
-          decryptRecord(record).then(blob => {
-            if (!masterKey || !card.isConnected) return;
-            const url = URL.createObjectURL(blob);
-            thumbnailUrls.add(url);
-            image.src = url;
-          }).catch(() => { preview.innerHTML = `<span class="file-kind">${iconFor("Photo")}</span>`; });
-        } else {
-          const kind = document.createElement("span");
-          kind.className = "file-kind";
-          kind.innerHTML = iconFor(record.category);
-          preview.append(kind);
-          if (record.category === "Video") {
-            const play = document.createElement("span");
-            play.className = "play-badge";
-            play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m8 5 11 7-11 7V5Z"/></svg>';
-            preview.append(play);
-          }
-        }
-        const info = document.createElement("div");
-        info.className = "card-info";
-        const text = document.createElement("div");
-        text.style.minWidth = "0";
-        const name = document.createElement("div");
-        name.className = "file-name";
-        name.textContent = record.name;
-        name.title = record.name;
-        const meta = document.createElement("div");
-        meta.className = "file-meta";
-        meta.textContent = formatSize(record.size);
-        text.append(name, meta);
-        const more = document.createElement("button");
-        more.className = "more-button";
-        more.type = "button";
-        more.setAttribute("aria-label", `Remove ${record.name}`);
-        more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
-        more.addEventListener("click", event => { event.stopPropagation(); openViewer(record, true); });
-        info.append(text, more);
-        card.append(preview, info);
-        card.addEventListener("click", () => openViewer(record, false));
-        card.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openViewer(record, false); } });
-        fileGrid.append(card);
-      }
-    }
-
-    async function openViewer(record, menuOnly) {
-      currentRecord = record;
-      $("#viewerName").textContent = record.name;
-      viewerContent.replaceChildren();
-      modal.classList.remove("hidden");
-      try {
-        const blob = await decryptRecord(record);
-        if (!modal.classList.contains("hidden") && currentRecord?.id === record.id) {
-          currentObjectUrl = URL.createObjectURL(blob);
-          let element;
-          if (record.category === "Photo") {
-            element = document.createElement("img");
-            element.alt = record.name;
-            element.src = currentObjectUrl;
-          } else if (record.category === "Video" && record.type.startsWith("video/")) {
-            element = document.createElement("video");
-            element.controls = true;
-            element.playsInline = true;
-            element.src = currentObjectUrl;
-          } else if (record.type === "application/pdf") {
-            element = document.createElement("iframe");
-            element.title = record.name;
-            element.src = currentObjectUrl;
-          } else if (record.type.startsWith("audio/")) {
-            element = document.createElement("audio");
-            element.controls = true;
-            element.src = currentObjectUrl;
-          } else {
-            const message = document.createElement("p");
-            message.className = "summary-copy";
-            message.textContent = "Preview isn't available for this file. Save a copy to open it in a compatible app.";
-            viewerContent.append(message);
-          }
-          if (element) viewerContent.append(element);
-        }
-      } catch (error) {
-        closeViewer();
-        notify(`Couldn't open this file: ${error.message || "unknown error"}`);
-      }
-      if (menuOnly) $("#viewerContent").setAttribute("aria-label", "File actions");
-    }
-
-    function closeViewer() {
-      modal.classList.add("hidden");
-      viewerContent.replaceChildren();
-      if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-      currentObjectUrl = null;
-      currentRecord = null;
-    }
-
-    function showApp() {
-      stopPlaylist();
-      loginScreen.classList.add("hidden");
-      app.classList.remove("hidden");
-      startPromoRotation();
-      $("#loginError").textContent = "";
-      loginPassword.value = "";
-      renderFiles().catch(error => notify(`Couldn't load your vault: ${error.message || "unknown error"}`));
-    }
-
-    function lockApp() {
-      stopPromoRotation();
-      closeViewer();
-      clearThumbnailUrls();
-      masterKey = null;
-      app.classList.add("hidden");
-      loginScreen.classList.remove("hidden");
-      $("#loginError").textContent = "";
-      loginPassword.value = "";
-      renderPinIndicators();
-      document.querySelector('[data-digit="1"]').focus();
-    }
-
-    function renderPinIndicators() {
-      const indicators = $("#pinIndicators");
-      const length = Math.max(4, loginPassword.value.length);
-      const dots = document.createDocumentFragment();
-      for (let index = 0; index < length; index++) {
-        const dot = document.createElement("span");
-        dot.className = `pin-dot${index < loginPassword.value.length ? " filled" : ""}`;
-        dots.append(dot);
-      }
-      indicators.replaceChildren(dots);
-    }
-
-    function updateLockClock() {
-      const now = new Date();
-      $("#lockClock").textContent = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-      $("#lockDate").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-    }
-
-    updateLockClock();
-    setInterval(updateLockClock, 1000);
-    renderPinIndicators();
-    loginPassword.addEventListener("input", renderPinIndicators);
-    document.querySelectorAll(".pin-key").forEach(button => button.addEventListener("click", () => {
-      if (button.dataset.digit !== undefined && loginPassword.value.length < loginPassword.maxLength) {
-        loginPassword.value += button.dataset.digit;
-      } else if (button.dataset.action === "delete") {
-        loginPassword.value = loginPassword.value.slice(0, -1);
-      } else if (button.dataset.action === "clear") {
-        loginPassword.value = "";
-      }
-      renderPinIndicators();
-      $("#loginError").textContent = "";
-    }));
-
-    function startPlaylist() {
-      if ($("#youtubePlayer iframe")) return;
-      const frame = document.createElement("iframe");
-      frame.title = "YouTube playlist";
-      frame.src = "https://www.youtube-nocookie.com/embed/videoseries?list=RDS6i_Gw5iGcY&autoplay=1&mute=1&playsinline=1&controls=1";
-      frame.allow = "autoplay; encrypted-media; picture-in-picture";
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      frame.allowFullscreen = true;
-      $("#youtubePlayer").classList.add("is-playing");
-      $("#playPlaylist").classList.add("hidden");
-      $("#closePlaylist").classList.remove("hidden");
-      $("#youtubePlayer").append(frame);
-    }
-
-    function stopPlaylist() {
-      const frame = $("#youtubePlayer iframe");
-      if (frame) {
-        frame.src = "about:blank";
-        frame.remove();
-      }
-      $("#youtubePlayer").classList.remove("is-playing");
-      $("#closePlaylist").classList.add("hidden");
-      $("#playPlaylist").classList.remove("hidden");
-    }
-
-    $("#playPlaylist").addEventListener("click", startPlaylist);
-    $("#closePlaylist").addEventListener("click", stopPlaylist);
-    startPlaylist();
-
-    loginForm.addEventListener("submit", async event => {
-      event.preventDefault();
-      $("#loginError").textContent = "";
-      try {
-        if (!window.isSecureContext || !crypto.subtle) throw new Error("Secure browser storage is unavailable. Open this page in Safari or another modern browser.");
-        if (!db) db = await openDatabase();
-        await unlock(loginPassword.value);
-        $("#defaultPin").classList.add("hidden");
-        showApp();
-        requestStoragePersistence().catch(error => {
-          notify(`Couldn't request storage protection: ${error.message || "unknown error"}`);
-        });
-      } catch (error) {
-        $("#loginError").textContent = error.message || "Couldn't unlock the vault.";
-      }
+      chipBar.append(button);
     });
 
-    $("#passwordForm").addEventListener("submit", async event => {
-      event.preventDefault();
-      const message = $("#passwordError");
-      message.textContent = "";
-      const current = $("#currentPassword").value;
-      const next = $("#newPassword").value;
-      if (next.length < 4) { message.textContent = "Your new password must be at least 4 characters."; return; }
-      if (next !== $("#confirmPassword").value) { message.textContent = "The new passwords don't match."; return; }
-      try {
-        const saved = JSON.parse(localStorage.getItem(META_KEY));
-        const wrappingKey = await deriveWrappingKey(current, base64ToBytes(saved.salt));
-        const rawMaster = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToBytes(saved.iv) }, wrappingKey, base64ToBytes(saved.wrapped));
-        if (current === next) { message.textContent = "Choose a password different from your current one."; return; }
-        const salt = randomBytes(16);
-        const iv = randomBytes(12);
-        const newWrappingKey = await deriveWrappingKey(next, salt);
-        const wrapped = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, newWrappingKey, rawMaster);
-        localStorage.setItem(META_KEY, JSON.stringify({ version: 1, salt: bytesToBase64(salt), iv: bytesToBase64(iv), wrapped: bytesToBase64(new Uint8Array(wrapped)) }));
-        $("#passwordForm").reset();
-        notify("Password updated.");
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "OperationError") message.textContent = "Your current password isn't correct.";
-        else message.textContent = error.message || "Couldn't update the password.";
-      }
-    });
+    function renderFeed(category = "All", query = "") {
+      const feed = document.getElementById("feed");
+      feed.querySelectorAll(".video-card").forEach(card => card.remove());
+      const empty = document.getElementById("emptySearch");
+      const needle = query.trim().toLowerCase();
+      const filtered = videos.filter(video => {
+        const categoryMatch = category === "All" || video.category === category;
+        const searchMatch = !needle || `${video.title} ${video.channel} ${video.category}`.toLowerCase().includes(needle);
+        return categoryMatch && searchMatch;
+      });
+      empty.style.display = filtered.length ? "none" : "block";
+      filtered.forEach(video => feed.append(createCard(video)));
+    }
 
-    document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => {
-      activeTab = button.dataset.tab;
-      document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab === button));
-      searchInput.value = "";
-      renderFiles().catch(error => notify(`Couldn't load your vault: ${error.message || "unknown error"}`));
-    }));
-    $("#addButton").addEventListener("click", () => filePicker.click());
-    $("#emptyAdd").addEventListener("click", () => filePicker.click());
-    filePicker.addEventListener("change", async () => {
-      try { await addFiles(Array.from(filePicker.files || [])); }
-      catch (error) { notify(`Couldn't save files: ${error.message || "unknown error"}`); }
-      filePicker.value = "";
+    function createCard(video) {
+      const card = document.createElement("article");
+      card.className = "video-card";
+      card.tabIndex = 0;
+      card.innerHTML = `
+        <div class="thumbnail">
+          <img src="${video.thumb}" alt="">
+          <span class="duration">${video.duration}</span>
+        </div>
+        <div class="video-info">
+          <div class="channel-avatar">${video.initials}</div>
+          <div class="video-text">
+            <h2 class="video-title">${video.title}</h2>
+            <div class="video-meta">${video.channel}<br>${video.views} · ${video.age}</div>
+          </div>
+          <button class="more" type="button" aria-label="More actions">⋮</button>
+        </div>`;
+      card.addEventListener("click", event => {
+        if (!event.target.closest(".more")) openPlayer(video.id);
+      });
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter") openPlayer(video.id);
+      });
+      return card;
+    }
+
+    function openPlayer(id) {
+      document.getElementById("playerFrame").src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      document.getElementById("playerModal").classList.add("open");
+    }
+    function closePlayer() {
+      document.getElementById("playerModal").classList.remove("open");
+      document.getElementById("playerFrame").src = "";
+    }
+    document.getElementById("closePlayer").addEventListener("click", closePlayer);
+    document.getElementById("playerModal").addEventListener("click", event => {
+      if (event.target.id === "playerModal") closePlayer();
     });
-    searchInput.addEventListener("input", () => renderFiles().catch(error => notify(`Couldn't search files: ${error.message || "unknown error"}`)));
-    $("#lockButton").addEventListener("click", lockApp);
-    $("#closeViewer").addEventListener("click", closeViewer);
-    modal.addEventListener("click", event => { if (event.target === modal) closeViewer(); });
     document.addEventListener("keydown", event => {
-      if (event.key !== "Escape") return;
-      if (!modal.classList.contains("hidden")) closeViewer();
-      if ($("#youtubePlayer").classList.contains("is-playing")) stopPlaylist();
-    });
-    $("#downloadButton").addEventListener("click", async () => {
-      if (!currentRecord) return;
-      try {
-        const blob = await decryptRecord(currentRecord);
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = currentRecord.name;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      } catch (error) { notify(`Couldn't save a copy: ${error.message || "unknown error"}`); }
-    });
-    $("#deleteButton").addEventListener("click", async () => {
-      if (!currentRecord || !confirm(`Remove "${currentRecord.name}" from Haven? Your original in Photos or Files won't be affected.`)) return;
-      try {
-        await storeRequest("readwrite", "delete", currentRecord.id);
-        closeViewer();
-        await renderFiles();
-        notify("Removed from Haven. The original on your device wasn't changed.");
-      } catch (error) { notify(`Couldn't remove this file: ${error.message || "unknown error"}`); }
+      if (event.key === "Escape") closePlayer();
     });
 
-    if (!window.isSecureContext || !window.indexedDB || !window.crypto?.subtle) {
-      $("#loginError").textContent = "This browser can't provide secure local storage. Please open this file in a current version of Safari.";
-    }
+    const sidebar = document.getElementById("sidebar");
+    const main = document.getElementById("main");
+    document.getElementById("menuButton").addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+      main.classList.toggle("sidebar-collapsed");
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    function runSearch() { renderFeed(document.querySelector(".chip.active")?.textContent || "All", searchInput.value); }
+    document.getElementById("searchButton").addEventListener("click", () => {
+      if (window.innerWidth <= 560) {
+        searchInput.style.display = searchInput.style.display === "block" ? "none" : "block";
+        if (searchInput.style.display === "block") searchInput.focus();
+      }
+      runSearch();
+    });
+    searchInput.addEventListener("input", runSearch);
+    renderFeed();
   </script>
 </body>
 </html>
