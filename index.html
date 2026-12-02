@@ -157,20 +157,14 @@
     .footnote { margin-top: 16px; color: #849087; font-size: 11px; line-height: 1.55; }
     .hidden { display: none !important; }
     .login-screen { display: grid; min-height: 100svh; place-items: center; gap: 12px; padding: 24px 18px; background: linear-gradient(rgba(7, 11, 12, .43), rgba(8, 11, 10, .62)), url("tech-background.jpg") center / cover no-repeat; }
-    .youtube-player { width: min(100%, 390px); overflow: hidden; border: 1px solid #ffffff20; border-radius: 15px; background: #101714dc; box-shadow: 0 10px 28px #0005; }
-    .youtube-play { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 11px; padding: 8px 13px; border: 0; background: transparent; color: var(--text); cursor: pointer; text-align: left; }
-    .youtube-play:hover { background: #ffffff0a; }
-    .youtube-play-mark { display: grid; width: 31px; height: 23px; flex: 0 0 auto; place-items: center; border-radius: 7px; background: #ff263b; color: white; }
-    .youtube-play-mark svg { width: 13px; height: 13px; margin-left: 2px; }
-    .youtube-copy { display: grid; gap: 2px; }
-    .youtube-copy strong { font-size: 11px; font-weight: 680; }
-    .youtube-copy small { color: var(--muted); font-size: 9px; }
-    .youtube-player iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
-    .youtube-player.is-playing { position: fixed; z-index: 70; inset: 0; display: grid; width: 100vw; height: 100vh; height: 100dvh; max-width: none; place-items: center; border: 0; border-radius: 0; background: #000; box-shadow: none; }
-    .youtube-player.is-playing iframe { width: 100%; height: 100%; aspect-ratio: auto; }
-    .youtube-close { position: absolute; z-index: 1; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: inline-flex; min-height: 38px; align-items: center; gap: 7px; padding: 0 12px; border: 1px solid #ffffff35; border-radius: 999px; background: #111d; color: white; cursor: pointer; font-size: 11px; }
-    .youtube-close svg { width: 15px; height: 15px; }
     .login-card { width: min(100%, 390px); padding: 26px 30px 22px; border: 1px solid #39443b; border-radius: 27px; background: linear-gradient(155deg, #1d241e, #131714 72%); box-shadow: 0 28px 90px #0009, inset 0 1px #ffffff0a; text-align: center; }
+    .login-loading { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 24px; background: #080b09e8; }
+    .login-loading-card { display: grid; justify-items: center; gap: 11px; padding: 25px 32px; border: 1px solid #39443b; border-radius: 20px; background: #171d18; box-shadow: 0 20px 70px #0009; text-align: center; }
+    .login-loading-spinner { width: 34px; height: 34px; border: 3px solid #ffffff24; border-top-color: var(--green); border-radius: 50%; animation: login-spin .8s linear infinite; }
+    .login-loading-title { margin: 0; font-size: 14px; font-weight: 650; }
+    .login-loading-copy { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    @keyframes login-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .login-loading-spinner { animation-duration: 1.8s; } }
     .login-logo { width: 158px; margin: 0 auto 8px; }
     .login-logo img { display: block; width: 100%; height: auto; }
     .login-brand { margin: 0 0 12px; color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1.1px; }
@@ -255,16 +249,6 @@
 </head>
 <body>
   <main id="loginScreen" class="login-screen">
-    <section id="youtubePlayer" class="youtube-player" aria-label="YouTube playlist">
-      <button id="playPlaylist" class="youtube-play" type="button">
-        <span class="youtube-play-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5Z"/></svg></span>
-        <span class="youtube-copy"><strong>Play YouTube playlist</strong><small>Watch here before unlocking</small></span>
-      </button>
-      <button id="closePlaylist" class="youtube-close hidden" type="button" aria-label="Close full-screen video">
-        <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        Back to PIN
-      </button>
-    </section>
     <form id="loginForm" class="login-card">
       <div class="login-logo"><img src="sefe-logo.png" alt="SEFE logo"></div>
       <div class="login-brand">LAKSHAN CREATIONS · 0779273876</div>
@@ -294,6 +278,13 @@
       <div id="defaultPin" class="default-pin">First time here? Default password: <strong>2580</strong></div>
     </form>
   </main>
+  <div id="loginLoading" class="login-loading hidden" role="status" aria-live="polite" aria-hidden="true">
+    <div class="login-loading-card">
+      <span class="login-loading-spinner" aria-hidden="true"></span>
+      <p class="login-loading-title">Unlocking your vault</p>
+      <p class="login-loading-copy">Checking your PIN<br>Preparing your private files</p>
+    </div>
+  </div>
 
   <div id="app" class="shell hidden">
     <header class="topbar">
@@ -730,7 +721,6 @@
     }
 
     function showApp() {
-      stopPlaylist();
       loginScreen.classList.add("hidden");
       app.classList.remove("hidden");
       startPromoRotation();
@@ -786,38 +776,15 @@
       $("#loginError").textContent = "";
     }));
 
-    function startPlaylist() {
-      if ($("#youtubePlayer iframe")) return;
-      const frame = document.createElement("iframe");
-      frame.title = "YouTube playlist";
-      frame.src = "https://www.youtube-nocookie.com/embed/videoseries?list=RDS6i_Gw5iGcY&autoplay=1&mute=1&playsinline=1&controls=1";
-      frame.allow = "autoplay; encrypted-media; picture-in-picture";
-      frame.referrerPolicy = "strict-origin-when-cross-origin";
-      frame.allowFullscreen = true;
-      $("#youtubePlayer").classList.add("is-playing");
-      $("#playPlaylist").classList.add("hidden");
-      $("#closePlaylist").classList.remove("hidden");
-      $("#youtubePlayer").append(frame);
-    }
-
-    function stopPlaylist() {
-      const frame = $("#youtubePlayer iframe");
-      if (frame) {
-        frame.src = "about:blank";
-        frame.remove();
-      }
-      $("#youtubePlayer").classList.remove("is-playing");
-      $("#closePlaylist").classList.add("hidden");
-      $("#playPlaylist").classList.remove("hidden");
-    }
-
-    $("#playPlaylist").addEventListener("click", startPlaylist);
-    $("#closePlaylist").addEventListener("click", stopPlaylist);
-    startPlaylist();
-
     loginForm.addEventListener("submit", async event => {
       event.preventDefault();
       $("#loginError").textContent = "";
+      const loading = $("#loginLoading");
+      const submitButton = loginForm.querySelector('[type="submit"]');
+      loading.classList.remove("hidden");
+      loading.setAttribute("aria-hidden", "false");
+      loginForm.setAttribute("aria-busy", "true");
+      submitButton.disabled = true;
       try {
         if (!window.isSecureContext || !crypto.subtle) throw new Error("Secure browser storage is unavailable. Open this page in Safari or another modern browser.");
         if (!db) db = await openDatabase();
@@ -829,6 +796,11 @@
         });
       } catch (error) {
         $("#loginError").textContent = error.message || "Couldn't unlock the vault.";
+      } finally {
+        loading.classList.add("hidden");
+        loading.setAttribute("aria-hidden", "true");
+        loginForm.removeAttribute("aria-busy");
+        submitButton.disabled = false;
       }
     });
 
@@ -878,7 +850,6 @@
     document.addEventListener("keydown", event => {
       if (event.key !== "Escape") return;
       if (!modal.classList.contains("hidden")) closeViewer();
-      if ($("#youtubePlayer").classList.contains("is-playing")) stopPlaylist();
     });
     $("#downloadButton").addEventListener("click", async () => {
       if (!currentRecord) return;
