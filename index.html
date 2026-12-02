@@ -156,39 +156,49 @@
     .primary-button { min-height: 42px; padding: 0 15px; font-size: 12px; }
     .footnote { margin-top: 16px; color: #849087; font-size: 11px; line-height: 1.55; }
     .hidden { display: none !important; }
-    .login-screen { display: grid; min-height: 100svh; place-items: center; gap: 12px; padding: 24px 18px; background: linear-gradient(rgba(7, 11, 12, .43), rgba(8, 11, 10, .62)), url("tech-background.jpg") center / cover no-repeat; }
-    .login-card { width: min(100%, 390px); padding: 26px 30px 22px; border: 1px solid #39443b; border-radius: 27px; background: linear-gradient(155deg, #1d241e, #131714 72%); box-shadow: 0 28px 90px #0009, inset 0 1px #ffffff0a; text-align: center; }
+    .login-screen { display: grid; min-height: 100svh; place-items: center; padding: 22px 18px; background: radial-gradient(ellipse at 50% 38%, #17202b 0, #0b0e13 48%, #050608 100%); }
+    .login-card { width: min(100%, 390px); padding: 18px 20px; text-align: center; }
     .login-loading { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 24px; background: #080b09e8; }
     .login-loading-card { display: grid; justify-items: center; gap: 11px; padding: 25px 32px; border: 1px solid #39443b; border-radius: 20px; background: #171d18; box-shadow: 0 20px 70px #0009; text-align: center; }
     .login-loading-spinner { width: 34px; height: 34px; border: 3px solid #ffffff24; border-top-color: var(--green); border-radius: 50%; animation: login-spin .8s linear infinite; }
     .login-loading-title { margin: 0; font-size: 14px; font-weight: 650; }
     .login-loading-copy { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
     @keyframes login-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .login-loading-spinner { animation-duration: 1.8s; } }
-    .login-logo { width: 158px; margin: 0 auto 8px; }
+    @media (prefers-reduced-motion: reduce) {
+      .login-loading-spinner { animation-duration: 1.8s; }
+      .vault-orb { animation: none; }
+      .pin-key, .pin-dot { transition: none; }
+    }
+    .login-logo { width: 120px; margin: 0 auto 6px; }
     .login-logo img { display: block; width: 100%; height: auto; }
-    .login-brand { margin: 0 0 12px; color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: 1.1px; }
-    .lock-time { margin: 0 0 13px; color: var(--text); }
-    .lock-time strong { display: block; font-size: 42px; font-weight: 520; letter-spacing: -1.7px; line-height: 1.05; font-variant-numeric: tabular-nums; }
-    .lock-time span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
-    .login-card h1 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.3px; }
-    .login-card > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .pin-stage { display: flex; justify-content: space-between; margin: 13px 3px 7px; color: #b6f27c; font-size: 9px; font-weight: 750; letter-spacing: 1.1px; text-transform: uppercase; }
-    .pin-display { position: relative; display: grid; min-height: 48px; place-items: center; margin: 0 auto 10px; border: 1px solid #91d85a55; border-radius: 15px; background: linear-gradient(180deg, #0d140f, #131c15); box-shadow: inset 0 2px 9px #0009, 0 0 14px #b6f27c0d; cursor: text; }
+    .login-brand { margin: 0 0 13px; color: #a7b3c1; font-size: 9px; font-weight: 650; letter-spacing: 1.3px; }
+    .game-stats { display: flex; justify-content: center; gap: 9px; margin: 0 0 14px; }
+    .game-stats span { padding: 4px 9px; border: 1px solid #526478; border-radius: 999px; background: #101821; color: #a8b7c8; font-size: 8px; font-weight: 650; letter-spacing: .55px; }
+    .game-stats strong { margin-left: 4px; color: #7ef0c3; }
+    .vault-orb { position: relative; display: grid; width: 64px; height: 64px; margin: 0 auto 9px; place-items: center; border: 1px solid #88f0d477; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #568a8c, #243c50 52%, #111a27 78%); box-shadow: inset 0 2px 8px #ffffff35, 0 0 24px #54d4cb55, 0 8px 20px #0009; animation: orb-float 2.8s ease-in-out infinite; }
+    .vault-orb::before, .vault-orb::after { position: absolute; inset: -7px; border: 1px solid #77d7e644; border-radius: 50%; content: ""; }
+    .vault-orb::after { inset: -13px; border-color: #77d7e622; }
+    .vault-orb svg { width: 27px; height: 27px; color: #d7fff5; filter: drop-shadow(0 0 8px #6cf3d9aa); }
+    @keyframes orb-float { 50% { transform: translateY(-5px); } }
+    .login-card h1 { margin: 0 0 5px; color: #f0f5fb; font-size: 22px; font-weight: 780; letter-spacing: 1.15px; text-transform: uppercase; }
+    .login-card > p { margin: 0 0 7px; color: #a7b2c1; font-size: 11px; line-height: 1.5; }
+    .pin-stage { display: flex; justify-content: space-between; margin: 12px 4px 7px; color: #90e9cc; font-size: 8px; font-weight: 750; letter-spacing: 1.15px; text-transform: uppercase; }
+    .pin-display { position: relative; display: grid; min-height: 40px; place-items: center; margin: 0 auto 9px; border: 1px solid #52677e; border-radius: 8px; background: linear-gradient(180deg, #111923, #0a0e14); box-shadow: inset 0 2px 8px #000c, 0 0 12px #61d9c51a; cursor: text; }
     .pin-indicators { display: flex; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 6px; pointer-events: none; }
-    .pin-dot { width: 11px; height: 11px; border: 1px solid #718071; border-radius: 50%; background: #ffffff08; transition: background .12s, box-shadow .12s, border-color .12s, transform .12s; }
-    .pin-dot.filled { transform: scale(1.12); border-color: var(--green); background: var(--green); box-shadow: 0 0 12px #b6f27c99, 0 0 24px #b6f27c44; }
+    .pin-dot { width: 9px; height: 9px; border: 1px solid #657487; border-radius: 2px; background: #202c3b; transform: rotate(45deg); transition: background .12s, box-shadow .12s, border-color .12s, transform .12s; }
+    .pin-dot.filled { transform: rotate(45deg) scale(1.2); border-color: #73f0c4; background: #73f0c4; box-shadow: 0 0 10px #73f0c4aa, 0 0 20px #73f0c455; }
     .pin-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: text; }
-    .pin-keypad { display: grid; grid-template-columns: repeat(3, 64px); justify-content: center; gap: 9px; margin: 0 auto 14px; padding: 12px; border: 1px solid #9de2602b; border-radius: 21px; background: radial-gradient(ellipse at 50% 0, #263c2888, #101712 72%); box-shadow: inset 0 1px #ffffff0a, 0 10px 24px #0004; }
-    .pin-key { display: grid; height: 49px; place-items: center; border: 1px solid #83bf5266; border-radius: 14px; background: linear-gradient(150deg, #334534, #1a251c 75%); box-shadow: inset 0 1px #ffffff20, 0 4px 0 #0c140e, 0 6px 12px #0005; color: var(--text); cursor: pointer; transition: background .12s, transform .12s, border-color .12s, box-shadow .12s; }
-    .pin-key:hover { transform: translateY(-2px); border-color: #b6f27c; background: linear-gradient(150deg, #49673c, #263a29 75%); box-shadow: inset 0 1px #ffffff30, 0 5px 0 #0c140e, 0 8px 17px #b6f27c24; }
-    .pin-key:active { transform: translateY(2px); background: linear-gradient(150deg, #26392b, #19231b 75%); box-shadow: inset 0 2px 6px #0008, 0 1px 0 #0c140e; }
-    .pin-key:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-    .pin-key span { font-size: 19px; font-weight: 720; text-shadow: 0 0 12px #b6f27c36; }
-    .pin-key.pin-key-action { color: #c1ccc2; font-size: 10px; }
-    .pin-key.pin-key-action span { font-size: 10px; }
+    .pin-keypad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 8px; width: min(100%, 340px); margin: 0 auto 12px; padding: 12px 12px 15px; border: 1px solid #394657; border-bottom: 7px solid #566477; border-radius: 13px 13px 7px 7px; background: linear-gradient(180deg, #131c27, #0b1017 80%); box-shadow: inset 0 1px #ffffff14, 0 12px 22px #0008; }
+    .pin-key { position: relative; display: grid; height: var(--tile-height, 52px); place-items: center; border: 1px solid #72859c; border-radius: 8px 8px 3px 3px; background: linear-gradient(150deg, #52667d, #29394e 48%, #192536); box-shadow: inset 0 1px #ffffff40, 0 5px 0 #101925, 0 8px 12px #0008; color: #f4f8ff; cursor: pointer; transition: background .12s, transform .12s, border-color .12s, box-shadow .12s; }
+    .pin-key::after { position: absolute; inset: 4px; border: 1px solid #ffffff15; border-radius: 5px 5px 2px 2px; content: ""; pointer-events: none; }
+    .pin-key:hover { transform: translateY(-3px); border-color: #86f1d0; background: linear-gradient(150deg, #547e83, #2d5362 48%, #1a3344); box-shadow: inset 0 1px #ffffff55, 0 7px 0 #101925, 0 11px 16px #59e4c444; }
+    .pin-key:active { transform: translateY(3px); background: linear-gradient(150deg, #35485c, #1c2a3a); box-shadow: inset 0 2px 7px #0009, 0 1px 0 #101925; }
+    .pin-key:focus-visible { outline: 2px solid #73f0c4; outline-offset: 3px; }
+    .pin-key span { font-size: 18px; font-weight: 760; text-shadow: 0 1px 5px #0009; }
+    .pin-actions { display: flex; justify-content: center; gap: 8px; margin: 0 auto 12px; }
+    .pin-key.pin-key-action { width: 82px; height: 33px; border-radius: 7px; color: #d5e0ed; font-size: 9px; }
+    .pin-key.pin-key-action span { font-size: 9px; }
     .pin-key svg { width: 19px; height: 19px; }
-    .pin-key-spacer { visibility: hidden; }
     .login-card .primary-button { width: 100%; height: 45px; border-radius: 999px; font-size: 13px; }
     .login-card .error-text { margin: 8px 0 0; }
     .default-pin { margin-top: 11px; color: #a3afa5; font-size: 10px; }
@@ -228,23 +238,23 @@
       .tab { gap: 5px; padding: 0 9px; font-size: 12px; }
       .login-screen { padding: 10px; }
       .login-card { padding: 19px 16px 16px; }
-      .pin-keypad { grid-template-columns: repeat(3, 60px); gap: 7px; margin: 8px auto 11px; }
-      .pin-key { height: 45px; border-radius: 13px; }
-      .lock-time strong { font-size: 38px; }
+      .pin-keypad { gap: 5px; padding: 8px 8px 11px; }
+      .pin-key { border-radius: 6px 6px 2px 2px; }
     }
     @media (max-height: 700px) {
       .login-screen { padding-top: 12px; padding-bottom: 12px; }
-      .login-card { padding: 16px 24px 14px; }
-      .login-logo { width: 138px; margin-bottom: 6px; }
-      .login-brand { margin-bottom: 7px; }
-      .lock-time { margin-bottom: 8px; }
-      .lock-time strong { font-size: 35px; }
-      .login-card h1 { font-size: 18px; }
+      .login-card { padding: 10px 20px; }
+      .login-logo { width: 92px; margin-bottom: 4px; }
+      .login-brand { margin-bottom: 8px; }
+      .game-stats { margin-bottom: 10px; }
+      .vault-orb { width: 50px; height: 50px; margin-bottom: 6px; }
+      .login-card h1 { font-size: 19px; }
       .login-card > p { margin-bottom: 8px; }
       .pin-stage { margin-top: 6px; margin-bottom: 4px; font-size: 8px; }
-      .pin-display { min-height: 31px; margin: 8px auto 5px; }
-      .pin-keypad { gap: 6px; margin: 7px auto 10px; padding: 7px; }
-      .pin-key { height: 39px; border-radius: 12px; }
+      .pin-display { min-height: 34px; margin: 0 auto 7px; }
+      .pin-keypad { gap: 6px; margin: 0 auto 9px; padding: 8px 8px 11px; }
+      .pin-key { max-height: 58px; }
+      .pin-actions { margin-bottom: 9px; }
       .login-card .primary-button { height: 40px; }
       .default-pin { margin-top: 7px; }
     }
@@ -255,26 +265,29 @@
     <form id="loginForm" class="login-card">
       <div class="login-logo"><img src="sefe-logo.png" alt="SEFE logo"></div>
       <div class="login-brand">LAKSHAN CREATIONS · 0779273876</div>
-      <div class="lock-time" aria-live="off"><strong id="lockClock">--:--</strong><span id="lockDate"></span></div>
-      <h1>Enter your PIN</h1>
-      <p>Your private vault is locked. Enter your PIN to continue.</p>
-      <div class="pin-stage"><span>ACCESS PANEL</span><span id="pinCount" aria-live="polite">0 digits</span></div>
+      <div class="game-stats"><span>VAULT LEVEL <strong>01</strong></span><span>SECURE MODE <strong>ON</strong></span></div>
+      <div class="vault-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="currentColor"/></svg></div>
+      <h1>Vault Challenge</h1>
+      <p>Tap the number blocks to enter your PIN.</p>
+      <div class="pin-stage"><span>ACCESS SEQUENCE</span><span id="pinCount" aria-live="polite">0 digits</span></div>
       <div class="pin-display">
         <div id="pinIndicators" class="pin-indicators" aria-hidden="true"></div>
         <input id="loginPassword" class="pin-input" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64" aria-label="Vault PIN" required>
       </div>
-      <div class="pin-keypad" aria-label="PIN keypad">
-        <button class="pin-key" type="button" data-digit="1" aria-label="1"><span>1</span></button>
-        <button class="pin-key" type="button" data-digit="2" aria-label="2"><span>2</span></button>
-        <button class="pin-key" type="button" data-digit="3" aria-label="3"><span>3</span></button>
-        <button class="pin-key" type="button" data-digit="4" aria-label="4"><span>4</span></button>
-        <button class="pin-key" type="button" data-digit="5" aria-label="5"><span>5</span></button>
-        <button class="pin-key" type="button" data-digit="6" aria-label="6"><span>6</span></button>
-        <button class="pin-key" type="button" data-digit="7" aria-label="7"><span>7</span></button>
-        <button class="pin-key" type="button" data-digit="8" aria-label="8"><span>8</span></button>
-        <button class="pin-key" type="button" data-digit="9" aria-label="9"><span>9</span></button>
+      <div class="pin-keypad" aria-label="PIN number blocks">
+        <button class="pin-key" style="--tile-height: 44px" type="button" data-digit="1" aria-label="1"><span>1</span></button>
+        <button class="pin-key" style="--tile-height: 52px" type="button" data-digit="2" aria-label="2"><span>2</span></button>
+        <button class="pin-key" style="--tile-height: 60px" type="button" data-digit="3" aria-label="3"><span>3</span></button>
+        <button class="pin-key" style="--tile-height: 68px" type="button" data-digit="4" aria-label="4"><span>4</span></button>
+        <button class="pin-key" style="--tile-height: 76px" type="button" data-digit="5" aria-label="5"><span>5</span></button>
+        <button class="pin-key" style="--tile-height: 52px" type="button" data-digit="6" aria-label="6"><span>6</span></button>
+        <button class="pin-key" style="--tile-height: 60px" type="button" data-digit="7" aria-label="7"><span>7</span></button>
+        <button class="pin-key" style="--tile-height: 68px" type="button" data-digit="8" aria-label="8"><span>8</span></button>
+        <button class="pin-key" style="--tile-height: 76px" type="button" data-digit="9" aria-label="9"><span>9</span></button>
+        <button class="pin-key" style="--tile-height: 44px" type="button" data-digit="0" aria-label="0"><span>0</span></button>
+      </div>
+      <div class="pin-actions" aria-label="PIN actions">
         <button class="pin-key pin-key-action" type="button" data-action="clear" aria-label="Clear PIN"><span>Clear</span></button>
-        <button class="pin-key" type="button" data-digit="0" aria-label="0"><span>0</span></button>
         <button class="pin-key pin-key-action" type="button" data-action="delete" aria-label="Delete last digit"><svg viewBox="0 0 24 24" fill="none"><path d="M9 5H20a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H9l-6-7 6-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m12 9 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
       </div>
       <button class="primary-button" type="submit">Unlock vault <span aria-hidden="true">→</span></button>
@@ -760,14 +773,6 @@
       $("#pinCount").textContent = `${entered} ${entered === 1 ? "digit" : "digits"}`;
     }
 
-    function updateLockClock() {
-      const now = new Date();
-      $("#lockClock").textContent = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-      $("#lockDate").textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-    }
-
-    updateLockClock();
-    setInterval(updateLockClock, 1000);
     renderPinIndicators();
     loginPassword.addEventListener("input", renderPinIndicators);
     document.querySelectorAll(".pin-key").forEach(button => button.addEventListener("click", () => {
