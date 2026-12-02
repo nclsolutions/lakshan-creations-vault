@@ -275,7 +275,7 @@
       </div>
       <button class="primary-button" type="submit">Unlock vault <span aria-hidden="true">→</span></button>
       <p id="loginError" class="error-text" role="status"></p>
-      <div id="defaultPin" class="default-pin">First time here? Default password: <strong>2580</strong></div>
+      <div id="defaultPin" class="default-pin">First time here? Default PIN: <strong>2580</strong></div>
     </form>
   </main>
   <div id="loginLoading" class="login-loading hidden" role="status" aria-live="polite" aria-hidden="true">
@@ -364,15 +364,15 @@
     </section>
 
     <section id="settingsSection" class="settings-panel hidden">
-      <h2 class="settings-title">Change your password</h2>
-      <p class="settings-copy">Choose a new password you can remember. Your encrypted files stay on this device and won't be changed.</p>
+      <h2 class="settings-title">Change your PIN</h2>
+      <p class="settings-copy">Choose a new PIN with 4 to 64 digits. Your encrypted files stay on this device and won't be changed.</p>
       <form id="passwordForm">
         <div class="form-grid">
-          <label>Current password<input id="currentPassword" class="field" type="password" autocomplete="current-password" required></label>
-          <label>New password<input id="newPassword" class="field" type="password" autocomplete="new-password" minlength="4" maxlength="64" required></label>
-          <label>Confirm new password<input id="confirmPassword" class="field" type="password" autocomplete="new-password" minlength="4" maxlength="64" required></label>
+          <label>Current PIN<input id="currentPassword" class="field" type="password" autocomplete="current-password" required></label>
+          <label>New PIN<input id="newPassword" class="field" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="64" pattern="[0-9]{4,64}" title="Enter 4 to 64 digits." required></label>
+          <label>Confirm new PIN<input id="confirmPassword" class="field" type="password" inputmode="numeric" autocomplete="new-password" minlength="4" maxlength="64" pattern="[0-9]{4,64}" title="Enter 4 to 64 digits." required></label>
         </div>
-        <div class="settings-actions"><button class="primary-button" type="submit">Update password</button></div>
+        <div class="settings-actions"><button class="primary-button" type="submit">Update PIN</button></div>
         <p id="passwordError" class="error-text" role="status"></p>
       </form>
       <p class="footnote">Haven stores encrypted copies only in this browser on this device and requests persistent storage where supported. Reopen this link in the same browser to see them again. Clearing browser or site data, using Private Browsing, or losing this device can permanently erase your vault. Keep a separate backup.</p>
@@ -500,7 +500,7 @@
     async function unlock(password) {
       const saved = localStorage.getItem(META_KEY);
       if (!saved) {
-        if (password !== "2580") throw new Error("Enter the default password 2580 to create your vault.");
+        if (password !== "2580") throw new Error("Enter the default PIN 2580 to create your vault.");
         await createVault(password);
         return;
       }
@@ -512,7 +512,7 @@
         const rawMaster = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToBytes(meta.iv) }, wrappingKey, base64ToBytes(meta.wrapped));
         masterKey = await crypto.subtle.importKey("raw", rawMaster, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
       } catch (error) {
-        if (error instanceof DOMException && error.name === "OperationError") throw new Error("That password is not correct.");
+        if (error instanceof DOMException && error.name === "OperationError") throw new Error("That PIN is not correct.");
         throw error;
       }
     }
@@ -810,23 +810,23 @@
       message.textContent = "";
       const current = $("#currentPassword").value;
       const next = $("#newPassword").value;
-      if (next.length < 4) { message.textContent = "Your new password must be at least 4 characters."; return; }
-      if (next !== $("#confirmPassword").value) { message.textContent = "The new passwords don't match."; return; }
+      if (!/^[0-9]{4,64}$/.test(next)) { message.textContent = "Your new PIN must contain 4 to 64 digits."; return; }
+      if (next !== $("#confirmPassword").value) { message.textContent = "The new PINs don't match."; return; }
       try {
         const saved = JSON.parse(localStorage.getItem(META_KEY));
         const wrappingKey = await deriveWrappingKey(current, base64ToBytes(saved.salt));
         const rawMaster = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToBytes(saved.iv) }, wrappingKey, base64ToBytes(saved.wrapped));
-        if (current === next) { message.textContent = "Choose a password different from your current one."; return; }
+        if (current === next) { message.textContent = "Choose a PIN different from your current one."; return; }
         const salt = randomBytes(16);
         const iv = randomBytes(12);
         const newWrappingKey = await deriveWrappingKey(next, salt);
         const wrapped = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, newWrappingKey, rawMaster);
         localStorage.setItem(META_KEY, JSON.stringify({ version: 1, salt: bytesToBase64(salt), iv: bytesToBase64(iv), wrapped: bytesToBase64(new Uint8Array(wrapped)) }));
         $("#passwordForm").reset();
-        notify("Password updated.");
+        notify("PIN updated.");
       } catch (error) {
-        if (error instanceof DOMException && error.name === "OperationError") message.textContent = "Your current password isn't correct.";
-        else message.textContent = error.message || "Couldn't update the password.";
+        if (error instanceof DOMException && error.name === "OperationError") message.textContent = "Your current PIN isn't correct.";
+        else message.textContent = error.message || "Couldn't update the PIN.";
       }
     });
 
