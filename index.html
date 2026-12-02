@@ -173,16 +173,18 @@
     .lock-time span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
     .login-card h1 { margin: 0 0 6px; font-size: 20px; letter-spacing: -.3px; }
     .login-card > p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .pin-display { position: relative; display: grid; min-height: 42px; place-items: center; margin: 14px auto 9px; cursor: text; }
-    .pin-indicators { display: flex; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 4px; pointer-events: none; }
-    .pin-dot { width: 11px; height: 11px; border: 1px solid #718071; border-radius: 50%; background: #ffffff08; transition: background .12s, box-shadow .12s, border-color .12s; }
-    .pin-dot.filled { border-color: var(--green); background: var(--green); box-shadow: 0 0 10px #b6f27c75; }
+    .pin-stage { display: flex; justify-content: space-between; margin: 13px 3px 7px; color: #b6f27c; font-size: 9px; font-weight: 750; letter-spacing: 1.1px; text-transform: uppercase; }
+    .pin-display { position: relative; display: grid; min-height: 48px; place-items: center; margin: 0 auto 10px; border: 1px solid #91d85a55; border-radius: 15px; background: linear-gradient(180deg, #0d140f, #131c15); box-shadow: inset 0 2px 9px #0009, 0 0 14px #b6f27c0d; cursor: text; }
+    .pin-indicators { display: flex; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 6px; pointer-events: none; }
+    .pin-dot { width: 11px; height: 11px; border: 1px solid #718071; border-radius: 50%; background: #ffffff08; transition: background .12s, box-shadow .12s, border-color .12s, transform .12s; }
+    .pin-dot.filled { transform: scale(1.12); border-color: var(--green); background: var(--green); box-shadow: 0 0 12px #b6f27c99, 0 0 24px #b6f27c44; }
     .pin-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: text; }
-    .pin-keypad { display: grid; grid-template-columns: repeat(3, 64px); justify-content: center; gap: 8px; margin: 10px auto 14px; }
-    .pin-key { display: grid; height: 49px; place-items: center; border: 1px solid #354037; border-radius: 15px; background: #202721; color: var(--text); cursor: pointer; transition: background .12s, transform .12s, border-color .12s; }
-    .pin-key:hover { border-color: #607253; background: #283329; }
-    .pin-key:active { transform: scale(.96); background: #30402f; }
-    .pin-key span { font-size: 19px; font-weight: 560; }
+    .pin-keypad { display: grid; grid-template-columns: repeat(3, 64px); justify-content: center; gap: 9px; margin: 0 auto 14px; padding: 12px; border: 1px solid #9de2602b; border-radius: 21px; background: radial-gradient(ellipse at 50% 0, #263c2888, #101712 72%); box-shadow: inset 0 1px #ffffff0a, 0 10px 24px #0004; }
+    .pin-key { display: grid; height: 49px; place-items: center; border: 1px solid #83bf5266; border-radius: 14px; background: linear-gradient(150deg, #334534, #1a251c 75%); box-shadow: inset 0 1px #ffffff20, 0 4px 0 #0c140e, 0 6px 12px #0005; color: var(--text); cursor: pointer; transition: background .12s, transform .12s, border-color .12s, box-shadow .12s; }
+    .pin-key:hover { transform: translateY(-2px); border-color: #b6f27c; background: linear-gradient(150deg, #49673c, #263a29 75%); box-shadow: inset 0 1px #ffffff30, 0 5px 0 #0c140e, 0 8px 17px #b6f27c24; }
+    .pin-key:active { transform: translateY(2px); background: linear-gradient(150deg, #26392b, #19231b 75%); box-shadow: inset 0 2px 6px #0008, 0 1px 0 #0c140e; }
+    .pin-key:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .pin-key span { font-size: 19px; font-weight: 720; text-shadow: 0 0 12px #b6f27c36; }
     .pin-key.pin-key-action { color: #c1ccc2; font-size: 10px; }
     .pin-key.pin-key-action span { font-size: 10px; }
     .pin-key svg { width: 19px; height: 19px; }
@@ -239,8 +241,9 @@
       .lock-time strong { font-size: 35px; }
       .login-card h1 { font-size: 18px; }
       .login-card > p { margin-bottom: 8px; }
+      .pin-stage { margin-top: 6px; margin-bottom: 4px; font-size: 8px; }
       .pin-display { min-height: 31px; margin: 8px auto 5px; }
-      .pin-keypad { gap: 6px; margin: 7px auto 10px; }
+      .pin-keypad { gap: 6px; margin: 7px auto 10px; padding: 7px; }
       .pin-key { height: 39px; border-radius: 12px; }
       .login-card .primary-button { height: 40px; }
       .default-pin { margin-top: 7px; }
@@ -255,6 +258,7 @@
       <div class="lock-time" aria-live="off"><strong id="lockClock">--:--</strong><span id="lockDate"></span></div>
       <h1>Enter your PIN</h1>
       <p>Your private vault is locked. Enter your PIN to continue.</p>
+      <div class="pin-stage"><span>ACCESS PANEL</span><span id="pinCount" aria-live="polite">0 digits</span></div>
       <div class="pin-display">
         <div id="pinIndicators" class="pin-indicators" aria-hidden="true"></div>
         <input id="loginPassword" class="pin-input" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64" aria-label="Vault PIN" required>
@@ -744,14 +748,16 @@
 
     function renderPinIndicators() {
       const indicators = $("#pinIndicators");
-      const length = Math.max(4, loginPassword.value.length);
+      const entered = loginPassword.value.length;
+      const length = Math.max(4, entered);
       const dots = document.createDocumentFragment();
       for (let index = 0; index < length; index++) {
         const dot = document.createElement("span");
-        dot.className = `pin-dot${index < loginPassword.value.length ? " filled" : ""}`;
+        dot.className = `pin-dot${index < entered ? " filled" : ""}`;
         dots.append(dot);
       }
       indicators.replaceChildren(dots);
+      $("#pinCount").textContent = `${entered} ${entered === 1 ? "digit" : "digits"}`;
     }
 
     function updateLockClock() {
