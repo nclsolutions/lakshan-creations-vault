@@ -157,7 +157,7 @@
     .footnote { margin-top: 16px; color: #849087; font-size: 11px; line-height: 1.55; }
     .hidden { display: none !important; }
     .login-screen { display: grid; min-height: 100svh; place-items: center; padding: 22px 18px; background: radial-gradient(ellipse at 50% 38%, #17202b 0, #0b0e13 48%, #050608 100%); }
-    .login-card { width: min(100%, 390px); padding: 18px 20px; text-align: center; }
+    .login-card { width: min(100%, 390px); min-width: 0; padding: 18px 20px; text-align: center; }
     .login-loading { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 24px; background: #080b09e8; }
     .login-loading-card { display: grid; justify-items: center; gap: 11px; padding: 25px 32px; border: 1px solid #39443b; border-radius: 20px; background: #171d18; box-shadow: 0 20px 70px #0009; text-align: center; }
     .login-loading-spinner { width: 34px; height: 34px; border: 3px solid #ffffff24; border-top-color: var(--green); border-radius: 50%; animation: login-spin .8s linear infinite; }
@@ -167,7 +167,7 @@
     @media (prefers-reduced-motion: reduce) {
       .login-loading-spinner { animation-duration: 1.8s; }
       .vault-orb { animation: none; }
-      .pin-key, .pin-dot { transition: none; }
+      .sort-tile { transition: none; }
     }
     .login-logo { width: 120px; margin: 0 auto 6px; }
     .login-logo img { display: block; width: 100%; height: auto; }
@@ -182,23 +182,23 @@
     @keyframes orb-float { 50% { transform: translateY(-5px); } }
     .login-card h1 { margin: 0 0 5px; color: #f0f5fb; font-size: 22px; font-weight: 780; letter-spacing: 1.15px; text-transform: uppercase; }
     .login-card > p { margin: 0 0 7px; color: #a7b2c1; font-size: 11px; line-height: 1.5; }
-    .pin-stage { display: flex; justify-content: space-between; margin: 12px 4px 7px; color: #90e9cc; font-size: 8px; font-weight: 750; letter-spacing: 1.15px; text-transform: uppercase; }
-    .pin-display { position: relative; display: grid; min-height: 40px; place-items: center; margin: 0 auto 9px; border: 1px solid #52677e; border-radius: 8px; background: linear-gradient(180deg, #111923, #0a0e14); box-shadow: inset 0 2px 8px #000c, 0 0 12px #61d9c51a; cursor: text; }
-    .pin-indicators { display: flex; max-width: 100%; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 6px; pointer-events: none; }
-    .pin-dot { width: 9px; height: 9px; border: 1px solid #657487; border-radius: 2px; background: #202c3b; transform: rotate(45deg); transition: background .12s, box-shadow .12s, border-color .12s, transform .12s; }
-    .pin-dot.filled { transform: rotate(45deg) scale(1.2); border-color: #73f0c4; background: #73f0c4; box-shadow: 0 0 10px #73f0c4aa, 0 0 20px #73f0c455; }
-    .pin-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: text; }
-    .pin-keypad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 8px; width: min(100%, 340px); margin: 0 auto 12px; padding: 12px 12px 15px; border: 1px solid #394657; border-bottom: 7px solid #566477; border-radius: 13px 13px 7px 7px; background: linear-gradient(180deg, #131c27, #0b1017 80%); box-shadow: inset 0 1px #ffffff14, 0 12px 22px #0008; }
-    .pin-key { position: relative; display: grid; height: var(--tile-height, 52px); place-items: center; border: 1px solid #72859c; border-radius: 8px 8px 3px 3px; background: linear-gradient(150deg, #52667d, #29394e 48%, #192536); box-shadow: inset 0 1px #ffffff40, 0 5px 0 #101925, 0 8px 12px #0008; color: #f4f8ff; cursor: pointer; transition: background .12s, transform .12s, border-color .12s, box-shadow .12s; }
-    .pin-key::after { position: absolute; inset: 4px; border: 1px solid #ffffff15; border-radius: 5px 5px 2px 2px; content: ""; pointer-events: none; }
-    .pin-key:hover { transform: translateY(-3px); border-color: #86f1d0; background: linear-gradient(150deg, #547e83, #2d5362 48%, #1a3344); box-shadow: inset 0 1px #ffffff55, 0 7px 0 #101925, 0 11px 16px #59e4c444; }
-    .pin-key:active { transform: translateY(3px); background: linear-gradient(150deg, #35485c, #1c2a3a); box-shadow: inset 0 2px 7px #0009, 0 1px 0 #101925; }
-    .pin-key:focus-visible { outline: 2px solid #73f0c4; outline-offset: 3px; }
-    .pin-key span { font-size: 18px; font-weight: 760; text-shadow: 0 1px 5px #0009; }
-    .pin-actions { display: flex; justify-content: center; gap: 8px; margin: 0 auto 12px; }
-    .pin-key.pin-key-action { width: 82px; height: 33px; border-radius: 7px; color: #d5e0ed; font-size: 9px; }
-    .pin-key.pin-key-action span { font-size: 9px; }
-    .pin-key svg { width: 19px; height: 19px; }
+    .sort-board { width: min(100%, 360px); margin: 15px auto 10px; overflow-x: auto; border: 1px solid #394657; border-radius: 12px 12px 6px 6px; background: linear-gradient(180deg, #131c27, #0b1017 80%); box-shadow: inset 0 1px #ffffff14, 0 12px 22px #0008; scrollbar-color: #617991 #141b25; scrollbar-width: thin; }
+    .sort-track { display: flex; width: max-content; min-width: 100%; height: 145px; align-items: flex-end; gap: 5px; padding: 12px 10px 13px; border-bottom: 7px solid #566477; }
+    .sort-tile { position: relative; display: grid; width: 34px; min-width: 34px; height: var(--tile-height); flex: 0 0 34px; place-items: center; border: 1px solid #72859c; border-radius: 8px 8px 3px 3px; background: linear-gradient(150deg, #52667d, #29394e 48%, #192536); box-shadow: inset 0 1px #ffffff40, 0 5px 0 #101925, 0 8px 12px #0008; color: #f4f8ff; cursor: pointer; font-size: 15px; font-weight: 760; text-shadow: 0 1px 5px #0009; transition: background .12s, transform .12s, border-color .12s, box-shadow .12s; }
+    .sort-tile::after { position: absolute; inset: 4px; border: 1px solid #ffffff15; border-radius: 5px 5px 2px 2px; content: ""; pointer-events: none; }
+    .sort-tile:hover { transform: translateY(-3px); border-color: #86f1d0; background: linear-gradient(150deg, #547e83, #2d5362 48%, #1a3344); box-shadow: inset 0 1px #ffffff55, 0 7px 0 #101925, 0 11px 16px #59e4c444; }
+    .sort-tile:active { transform: translateY(3px); box-shadow: inset 0 2px 7px #0009, 0 1px 0 #101925; }
+    .sort-tile.is-selected { transform: translateY(-8px); border-color: #86f1d0; background: linear-gradient(150deg, #547e83, #2d5362 48%, #1a3344); box-shadow: inset 0 1px #ffffff55, 0 7px 0 #101925, 0 11px 16px #59e4c444; }
+    .sort-tile:focus-visible { outline: 2px solid #73f0c4; outline-offset: 3px; }
+    .sort-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 3px 8px; color: #90e9cc; font-size: 8px; font-weight: 750; letter-spacing: .9px; text-transform: uppercase; }
+    .sort-reset, .sort-again { min-height: 30px; padding: 0 10px; border: 1px solid #526478; border-radius: 7px; background: #101821; color: #d5e0ed; cursor: pointer; font-size: 9px; }
+    .sort-message { min-height: 28px; margin: 7px 0 0; color: #a7b2c1; font-size: 10px; line-height: 1.45; }
+    .sort-stage > p, .pin-entry-stage > p { margin: 0 0 7px; color: #a7b2c1; font-size: 11px; line-height: 1.5; }
+    .pin-stage { display: flex; justify-content: space-between; margin: 15px 4px 7px; color: #90e9cc; font-size: 8px; font-weight: 750; letter-spacing: 1.15px; text-transform: uppercase; }
+    .pin-entry { width: 100%; height: 45px; padding: 0 13px; border: 1px solid #52677e; border-radius: 8px; outline: 0; background: linear-gradient(180deg, #111923, #0a0e14); box-shadow: inset 0 2px 8px #000c, 0 0 12px #61d9c51a; color: #f4f8ff; font-size: 17px; letter-spacing: .22em; text-align: center; }
+    .pin-entry:focus-visible { border-color: #73f0c4; box-shadow: 0 0 0 2px #73f0c455, inset 0 2px 8px #000c; }
+    .pin-stage-note { margin: 8px 0; color: #a7b2c1; font-size: 10px; }
+    .sort-again { margin-top: 10px; }
     .login-card .primary-button { width: 100%; height: 45px; border-radius: 999px; font-size: 13px; }
     .login-card .error-text { margin: 8px 0 0; }
     .default-pin { margin-top: 11px; color: #a3afa5; font-size: 10px; }
@@ -238,8 +238,8 @@
       .tab { gap: 5px; padding: 0 9px; font-size: 12px; }
       .login-screen { padding: 10px; }
       .login-card { padding: 19px 16px 16px; }
-      .pin-keypad { gap: 5px; padding: 8px 8px 11px; }
-      .pin-key { border-radius: 6px 6px 2px 2px; }
+      .sort-board { width: 100%; }
+      .sort-tile { width: 31px; min-width: 31px; flex-basis: 31px; }
     }
     @media (max-height: 700px) {
       .login-screen { padding-top: 12px; padding-bottom: 12px; }
@@ -250,11 +250,9 @@
       .vault-orb { width: 50px; height: 50px; margin-bottom: 6px; }
       .login-card h1 { font-size: 19px; }
       .login-card > p { margin-bottom: 8px; }
-      .pin-stage { margin-top: 6px; margin-bottom: 4px; font-size: 8px; }
-      .pin-display { min-height: 34px; margin: 0 auto 7px; }
-      .pin-keypad { gap: 6px; margin: 0 auto 9px; padding: 8px 8px 11px; }
-      .pin-key { max-height: 58px; }
-      .pin-actions { margin-bottom: 9px; }
+      .sort-track { height: 130px; }
+      .sort-tile { max-height: 58px; }
+      .pin-stage { margin-top: 10px; margin-bottom: 5px; }
       .login-card .primary-button { height: 40px; }
       .default-pin { margin-top: 7px; }
     }
@@ -265,34 +263,29 @@
     <form id="loginForm" class="login-card">
       <div class="login-logo"><img src="sefe-logo.png" alt="SEFE logo"></div>
       <div class="login-brand">LAKSHAN CREATIONS · 0779273876</div>
-      <div class="game-stats"><span>VAULT LEVEL <strong>01</strong></span><span>SECURE MODE <strong>ON</strong></span></div>
-      <div class="vault-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="currentColor"/></svg></div>
-      <h1>Vault Challenge</h1>
-      <p>Tap the number blocks to enter your PIN.</p>
-      <div class="pin-stage"><span>ACCESS SEQUENCE</span><span id="pinCount" aria-live="polite">0 digits</span></div>
-      <div class="pin-display">
-        <div id="pinIndicators" class="pin-indicators" aria-hidden="true"></div>
-        <input id="loginPassword" class="pin-input" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64" aria-label="Vault PIN" required>
-      </div>
-      <div class="pin-keypad" aria-label="PIN number blocks">
-        <button class="pin-key" style="--tile-height: 44px" type="button" data-digit="1" aria-label="1"><span>1</span></button>
-        <button class="pin-key" style="--tile-height: 52px" type="button" data-digit="2" aria-label="2"><span>2</span></button>
-        <button class="pin-key" style="--tile-height: 60px" type="button" data-digit="3" aria-label="3"><span>3</span></button>
-        <button class="pin-key" style="--tile-height: 68px" type="button" data-digit="4" aria-label="4"><span>4</span></button>
-        <button class="pin-key" style="--tile-height: 76px" type="button" data-digit="5" aria-label="5"><span>5</span></button>
-        <button class="pin-key" style="--tile-height: 52px" type="button" data-digit="6" aria-label="6"><span>6</span></button>
-        <button class="pin-key" style="--tile-height: 60px" type="button" data-digit="7" aria-label="7"><span>7</span></button>
-        <button class="pin-key" style="--tile-height: 68px" type="button" data-digit="8" aria-label="8"><span>8</span></button>
-        <button class="pin-key" style="--tile-height: 76px" type="button" data-digit="9" aria-label="9"><span>9</span></button>
-        <button class="pin-key" style="--tile-height: 44px" type="button" data-digit="0" aria-label="0"><span>0</span></button>
-      </div>
-      <div class="pin-actions" aria-label="PIN actions">
-        <button class="pin-key pin-key-action" type="button" data-action="clear" aria-label="Clear PIN"><span>Clear</span></button>
-        <button class="pin-key pin-key-action" type="button" data-action="delete" aria-label="Delete last digit"><svg viewBox="0 0 24 24" fill="none"><path d="M9 5H20a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H9l-6-7 6-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m12 9 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
-      </div>
-      <button class="primary-button" type="submit">Unlock vault <span aria-hidden="true">→</span></button>
-      <p id="loginError" class="error-text" role="status"></p>
-      <div id="defaultPin" class="default-pin">First time here? Default PIN: <strong>2580</strong></div>
+      <section id="sortStage" class="sort-stage">
+        <div class="game-stats"><span>LEVEL <strong>01</strong></span><span>SWAPS <strong id="sortMoves">0</strong></span></div>
+        <div class="vault-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="currentColor"/></svg></div>
+        <h1>Sort Challenge</h1>
+        <p>Swap neighboring blocks until the numbers are in order.</p>
+        <div class="sort-controls"><span>ORDER 0 → 9</span><button id="sortReset" class="sort-reset" type="button">Shuffle</button></div>
+        <div class="sort-board" aria-label="Number block sorting board">
+          <div id="sortTiles" class="sort-track"></div>
+        </div>
+        <p id="sortMessage" class="sort-message" role="status">Tap a block, then tap a neighbor to swap them.</p>
+      </section>
+      <section id="pinStage" class="pin-entry-stage hidden">
+        <div class="game-stats"><span>CHALLENGE <strong>COMPLETE</strong></span><span>LEVEL <strong>02</strong></span></div>
+        <div class="vault-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="currentColor"/></svg></div>
+        <h1>Enter your PIN</h1>
+        <p>Challenge cleared. Enter your PIN to unlock your vault.</p>
+        <div class="pin-stage"><label for="loginPassword">VAULT PIN</label><span id="pinCount" aria-live="polite">0 digits</span></div>
+        <input id="loginPassword" class="pin-entry" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64" aria-label="Vault PIN" required disabled>
+        <button id="unlockButton" class="primary-button" type="submit" disabled>Unlock vault <span aria-hidden="true">→</span></button>
+        <p id="loginError" class="error-text" role="status"></p>
+        <div id="defaultPin" class="default-pin">First time here? Default PIN: <strong>2580</strong></div>
+        <button id="sortAgain" class="sort-again" type="button">Play challenge again</button>
+      </section>
     </form>
   </main>
   <div id="loginLoading" class="login-loading hidden" role="status" aria-live="polite" aria-hidden="true">
@@ -416,6 +409,10 @@
     const loginScreen = $("#loginScreen");
     const loginForm = $("#loginForm");
     const loginPassword = $("#loginPassword");
+    const sortTiles = $("#sortTiles");
+    const sortStage = $("#sortStage");
+    const pinStage = $("#pinStage");
+    const unlockButton = $("#unlockButton");
     const app = $("#app");
     const filePicker = $("#filePicker");
     const fileGrid = $("#fileGrid");
@@ -431,6 +428,9 @@
     let toastTimer;
     let promoIndex = 0;
     let promoTimer = null;
+    let sortNumbers = [];
+    let selectedSortIndex = -1;
+    let sortMoves = 0;
     const thumbnailUrls = new Set();
     const promoSlides = Array.from(document.querySelectorAll(".promo-slide"));
 
@@ -743,7 +743,91 @@
       startPromoRotation();
       $("#loginError").textContent = "";
       loginPassword.value = "";
+      updatePinCount();
       renderFiles().catch(error => notify(`Couldn't load your vault: ${error.message || "unknown error"}`));
+    }
+
+    function renderSortTiles() {
+      const tiles = document.createDocumentFragment();
+      sortNumbers.forEach((number, index) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = `sort-tile${selectedSortIndex === index ? " is-selected" : ""}`;
+        tile.textContent = number;
+        tile.dataset.index = index;
+        tile.style.setProperty("--tile-height", `${42 + number * 4}px`);
+        tile.setAttribute("aria-label", `Number ${number}, position ${index + 1}`);
+        tile.setAttribute("aria-pressed", String(selectedSortIndex === index));
+        tiles.append(tile);
+      });
+      sortTiles.replaceChildren(tiles);
+      $("#sortMoves").textContent = sortMoves;
+    }
+
+    function resetSortGame() {
+      sortNumbers = Array.from({ length: 10 }, (_, number) => number);
+      for (let index = sortNumbers.length - 1; index > 0; index--) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [sortNumbers[index], sortNumbers[swapIndex]] = [sortNumbers[swapIndex], sortNumbers[index]];
+      }
+      if (sortNumbers.every((number, index) => number === index)) {
+        [sortNumbers[0], sortNumbers[1]] = [sortNumbers[1], sortNumbers[0]];
+      }
+      selectedSortIndex = -1;
+      sortMoves = 0;
+      sortStage.classList.remove("hidden");
+      pinStage.classList.add("hidden");
+      loginPassword.value = "";
+      loginPassword.disabled = true;
+      unlockButton.disabled = true;
+      $("#loginError").textContent = "";
+      $("#sortMessage").textContent = "Tap a block, then tap a neighbor to swap them.";
+      renderSortTiles();
+      updatePinCount();
+    }
+
+    function finishSortGame() {
+      sortStage.classList.add("hidden");
+      pinStage.classList.remove("hidden");
+      loginPassword.disabled = false;
+      unlockButton.disabled = false;
+      $("#loginPassword").focus();
+    }
+
+    function selectSortTile(index) {
+      if (selectedSortIndex < 0) {
+        selectedSortIndex = index;
+        $("#sortMessage").textContent = "Now choose one of its neighboring blocks.";
+        renderSortTiles();
+        return;
+      }
+      if (selectedSortIndex === index) {
+        selectedSortIndex = -1;
+        $("#sortMessage").textContent = "Choose a block, then choose its neighbor.";
+        renderSortTiles();
+        return;
+      }
+      if (Math.abs(selectedSortIndex - index) !== 1) {
+        selectedSortIndex = index;
+        $("#sortMessage").textContent = "Only neighboring blocks can be swapped. Choose a neighbor.";
+        renderSortTiles();
+        return;
+      }
+      [sortNumbers[selectedSortIndex], sortNumbers[index]] = [sortNumbers[index], sortNumbers[selectedSortIndex]];
+      selectedSortIndex = -1;
+      sortMoves++;
+      renderSortTiles();
+      if (sortNumbers.every((number, position) => number === position)) {
+        $("#sortMessage").textContent = `Sorted in ${sortMoves} swaps. Enter your PIN to continue.`;
+        finishSortGame();
+        return;
+      }
+      $("#sortMessage").textContent = `Swap ${sortMoves} complete. Keep sorting from 0 to 9.`;
+    }
+
+    function updatePinCount() {
+      const count = loginPassword.value.length;
+      $("#pinCount").textContent = `${count} ${count === 1 ? "digit" : "digits"}`;
     }
 
     function lockApp() {
@@ -753,39 +837,21 @@
       masterKey = null;
       app.classList.add("hidden");
       loginScreen.classList.remove("hidden");
-      $("#loginError").textContent = "";
-      loginPassword.value = "";
-      renderPinIndicators();
-      document.querySelector('[data-digit="1"]').focus();
+      resetSortGame();
+      sortTiles.querySelector("button").focus();
     }
 
-    function renderPinIndicators() {
-      const indicators = $("#pinIndicators");
-      const entered = loginPassword.value.length;
-      const length = Math.max(4, entered);
-      const dots = document.createDocumentFragment();
-      for (let index = 0; index < length; index++) {
-        const dot = document.createElement("span");
-        dot.className = `pin-dot${index < entered ? " filled" : ""}`;
-        dots.append(dot);
-      }
-      indicators.replaceChildren(dots);
-      $("#pinCount").textContent = `${entered} ${entered === 1 ? "digit" : "digits"}`;
-    }
-
-    renderPinIndicators();
-    loginPassword.addEventListener("input", renderPinIndicators);
-    document.querySelectorAll(".pin-key").forEach(button => button.addEventListener("click", () => {
-      if (button.dataset.digit !== undefined && loginPassword.value.length < loginPassword.maxLength) {
-        loginPassword.value += button.dataset.digit;
-      } else if (button.dataset.action === "delete") {
-        loginPassword.value = loginPassword.value.slice(0, -1);
-      } else if (button.dataset.action === "clear") {
-        loginPassword.value = "";
-      }
-      renderPinIndicators();
+    sortTiles.addEventListener("click", event => {
+      const tile = event.target.closest("[data-index]");
+      if (tile) selectSortTile(Number(tile.dataset.index));
+    });
+    $("#sortReset").addEventListener("click", resetSortGame);
+    $("#sortAgain").addEventListener("click", resetSortGame);
+    loginPassword.addEventListener("input", () => {
+      updatePinCount();
       $("#loginError").textContent = "";
-    }));
+    });
+    resetSortGame();
 
     loginForm.addEventListener("submit", async event => {
       event.preventDefault();
