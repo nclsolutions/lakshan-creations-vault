@@ -156,8 +156,14 @@
     .primary-button { min-height: 42px; padding: 0 15px; font-size: 12px; }
     .footnote { margin-top: 16px; color: #849087; font-size: 11px; line-height: 1.55; }
     .hidden { display: none !important; }
-    .login-screen { display: grid; min-height: 100svh; place-items: center; padding: 22px 18px; background-color: #081014; background-image: linear-gradient(rgba(5, 12, 16, .43), rgba(5, 10, 13, .6)), url("lock-screen-lake.jpg"); background-position: center; background-size: cover; }
+    .login-screen { position: relative; isolation: isolate; display: grid; min-height: 100svh; place-items: center; overflow: hidden; padding: 22px 18px; background: #081014 url("lock-screen-lake.jpg") center / cover; }
+    .login-video { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.68); }
     .login-card { width: min(100%, 390px); min-width: 0; padding: 18px 20px; border: 1px solid #ffffff36; border-radius: 22px; background: #101923bd; box-shadow: 0 24px 70px #0008, inset 0 1px #ffffff18; backdrop-filter: blur(12px); text-align: center; }
+    .video-sound-button { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; margin: 3px 0 7px; padding: 0 12px; border: 1px solid #ffffff32; border-radius: 999px; background: #071118b8; color: #d7fff4; cursor: pointer; font-size: 11px; font-weight: 650; }
+    .video-sound-button:hover { border-color: #81e8c2; background: #12251f; }
+    .video-sound-button:focus-visible { outline: 2px solid #81e8c2; outline-offset: 3px; }
+    .video-status { margin: 0 0 8px; color: #ffd1c9; font-size: 11px; line-height: 1.4; }
+    .video-status:empty { display: none; }
     .login-loading { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 24px; background: #080b09e8; }
     .login-loading-card { display: grid; justify-items: center; gap: 11px; padding: 25px 32px; border: 1px solid #39443b; border-radius: 20px; background: #171d18; box-shadow: 0 20px 70px #0009; text-align: center; }
     .login-loading-spinner { width: 34px; height: 34px; border: 3px solid #ffffff24; border-top-color: var(--green); border-radius: 50%; animation: login-spin .8s linear infinite; }
@@ -260,9 +266,14 @@
 </head>
 <body>
   <main id="loginScreen" class="login-screen">
+    <video id="lockVideo" class="login-video" autoplay muted loop playsinline preload="auto" poster="lock-screen-lake.jpg" aria-hidden="true">
+      <source src="lock-screen.mp4" type="video/mp4">
+    </video>
     <form id="loginForm" class="login-card">
       <div class="login-logo"><img src="sefe-logo.png" alt="SEFE logo"></div>
       <div class="login-brand">LAKSHAN CREATIONS · 0779273876</div>
+      <button id="lockVideoSound" class="video-sound-button" type="button" aria-label="Play the lock-screen video with sound" aria-pressed="false">Play video with sound</button>
+      <p id="lockVideoMessage" class="video-status" role="status" aria-live="polite"></p>
       <section id="sortStage" class="sort-stage">
         <div class="game-stats"><span>LEVEL <strong>01</strong></span><span>SWAPS <strong id="sortMoves">0</strong></span></div>
         <div class="vault-orb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="15" r="1" fill="currentColor"/></svg></div>
@@ -408,6 +419,9 @@
     const $ = (selector) => document.querySelector(selector);
     const loginScreen = $("#loginScreen");
     const loginForm = $("#loginForm");
+    const lockVideo = $("#lockVideo");
+    const lockVideoSound = $("#lockVideoSound");
+    const lockVideoMessage = $("#lockVideoMessage");
     const loginPassword = $("#loginPassword");
     const sortTiles = $("#sortTiles");
     const sortStage = $("#sortStage");
@@ -738,6 +752,8 @@
     }
 
     function showApp() {
+      lockVideo.pause();
+      resetLockVideoSound();
       loginScreen.classList.add("hidden");
       app.classList.remove("hidden");
       startPromoRotation();
@@ -745,6 +761,21 @@
       loginPassword.value = "";
       updatePinCount();
       renderFiles().catch(error => notify(`Couldn't load your vault: ${error.message || "unknown error"}`));
+    }
+
+    function resetLockVideoSound() {
+      lockVideo.muted = true;
+      lockVideo.loop = true;
+      lockVideoSound.setAttribute("aria-pressed", "false");
+      lockVideoSound.textContent = "Play video with sound";
+    }
+
+    function startMutedLockVideo() {
+      resetLockVideoSound();
+      lockVideoMessage.textContent = "";
+      lockVideo.play().catch(error => {
+        lockVideoMessage.textContent = `Couldn't start the background video: ${error.message || "playback failed"}`;
+      });
     }
 
     function renderSortTiles() {
@@ -837,9 +868,34 @@
       masterKey = null;
       app.classList.add("hidden");
       loginScreen.classList.remove("hidden");
+      startMutedLockVideo();
       resetSortGame();
       sortTiles.querySelector("button").focus();
     }
+
+    lockVideoSound.addEventListener("click", async () => {
+      if (!lockVideo.muted) {
+        startMutedLockVideo();
+        return;
+      }
+      lockVideoSound.disabled = true;
+      lockVideoMessage.textContent = "";
+      try {
+        lockVideo.pause();
+        lockVideo.currentTime = 0;
+        lockVideo.loop = false;
+        lockVideo.muted = false;
+        await lockVideo.play();
+        lockVideoSound.setAttribute("aria-pressed", "true");
+        lockVideoSound.textContent = "Mute video sound";
+      } catch (error) {
+        startMutedLockVideo();
+        lockVideoMessage.textContent = `Couldn't play the video with sound: ${error.message || "playback failed"}`;
+      } finally {
+        lockVideoSound.disabled = false;
+      }
+    });
+    lockVideo.addEventListener("ended", startMutedLockVideo);
 
     sortTiles.addEventListener("click", event => {
       const tile = event.target.closest("[data-index]");
@@ -847,6 +903,7 @@
     });
     $("#sortReset").addEventListener("click", resetSortGame);
     $("#sortAgain").addEventListener("click", resetSortGame);
+    startMutedLockVideo();
     loginPassword.addEventListener("input", () => {
       updatePinCount();
       $("#loginError").textContent = "";
